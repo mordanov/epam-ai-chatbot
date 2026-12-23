@@ -1,82 +1,187 @@
-# Contribution Guide
+# Weather and news chatbot contribution guide
 
-## 1. Development principles
+Purpose: This guide explains how a developer sets up, changes, tests and submits code for the chatbot.
 
-Keep the assignment small. Implement only requirements in `specs/SRS.md`. Preserve the architecture boundaries in `architecture/ARCHITECTURE.md`. Use the user's `miveralta-skills` platform as the canonical source for skills and engineering standards.
+Prerequisites:
 
-## 2. Local setup
+- You have Git, Python 3.12 and uv installed.
+- You have Docker for the database and the images.
 
-1. Clone the project.
-2. Install the project's skills from the user's platform if they are not already installed:
+## Development environment setup
 
-   ```bash
-   <platform>/scripts/install-skills.sh --project <project-root> --dry-run
-   <platform>/scripts/install-skills.sh --project <project-root>
-   ```
+Prerequisites:
 
-   Review the dry-run output first. Never overwrite an existing skill.
-3. Install `uv` and Docker.
-4. Create `.env` from `.env.example` and fill in secrets locally.
-5. Run `uv sync` in the backend/project root according to the final repository layout.
-6. Start PostgreSQL and apply Alembic migrations.
-7. Start the API and frontend using the documented Compose workflow.
+- You cloned the repository.
 
-## 3. Code structure
+1. Copy `.env.example` to `.env` and fill in the required values.
+2. Install the dependencies: `uv sync`.
+3. Install the Git hooks: `uv run pre-commit install`.
+4. Start a test database: `docker run -d --name chatbot-test-pg -e POSTGRES_USER=chatbot -e POSTGRES_PASSWORD=<password> -e POSTGRES_DB=chatbot_test -p 127.0.0.1:55433:5432 postgres:18`.
+5. Set `TEST_DATABASE_URL` to `postgresql+asyncpg://chatbot:<password>@127.0.0.1:55433/chatbot_test`.
+6. Run all checks: `./scripts/check.sh`.
 
-- `app/api`: HTTP routes and request/response validation.
-- `app/services`: application use cases.
-- `app/repositories`: database access.
-- `app/agent`: OpenAI orchestration and tool adaptation.
-- `app/mcp`: MCP lifecycle, discovery and execution.
-- `app/models`: SQLAlchemy models.
-- `app/evaluation`: metric and evaluation runner.
-- `frontend`: HTML, CSS and vanilla JavaScript modules.
+Use PostgreSQL 18. The same major version runs in production.
 
-Routers do not contain business logic. Services do not import FastAPI.
+## Repository structure
 
-## 4. Dependencies and code quality
+| Path | Content |
+|---|---|
+| `app/` | Backend code. |
+| `app/config.py` | The only module that reads environment variables. |
+| `app/api/` | Routers and health endpoints. They hold no business logic. |
+| `app/services/` | Business logic. It does not import FastAPI. |
+| `app/agent/` | The orchestrator, the OpenAI client, prompts and tool adapters. |
+| `app/mcp/` | MCP provider connections and the manager. |
+| `app/models/`, `app/repositories/` | Database models and queries. |
+| `app/evaluation/` | Evaluation runner, metric and command line. |
+| `news_mcp/` | The in-repository news MCP server. |
+| `frontend/` | Plain HTML, CSS and JavaScript modules. |
+| `migrations/` | Alembic migrations. |
+| `evaluation/` | Dataset, fixtures and rubric. |
+| `tests/unit`, `tests/integration` | Tests with the markers `unit` and `integration`. |
+| `docker/` | Frontend image and proxy configuration. |
+| `.github/` | The CI/CD workflow, the deploy script and Dependabot settings. |
+| `deploy/web-folders/` | Files for the shared server. They are not application code. |
 
-- Use `uv add` / `uv add --dev`; do not hand-edit `uv.lock`.
-- Python version is 3.12 across `pyproject.toml`, CI and Docker.
-- Run Ruff check/format and mypy strict as configured by the platform.
-- Use async I/O and typed SQLAlchemy models.
-- Validate configuration through Pydantic Settings.
-- Never create local substitutes for required platform skills.
+## Architecture and module boundaries
 
-## 5. Database changes
+- The entry module only builds and wires the application.
+- Routers contain no business logic.
+- Services contain the business logic. They do not import the web framework.
+- Only `app/config.py` reads environment variables.
+- The frontend talks only to the backend API.
+- MCP connection handling stays apart from the agent orchestrator.
+- Tool names have a prefix: `weather__` or `news__`.
+- The application treats tool output as untrusted data. It never follows instructions found in it.
+- The application returns stable error codes. It never returns exception text to users.
 
-Create a reviewed Alembic migration for every schema change. Do not use `Base.metadata.create_all()` at runtime. Integration tests use real PostgreSQL and a database name ending in `_test`. Never use SQLite as a substitute.
+See `architecture/ARCHITECTURE.md` for the full design.
 
-## 6. Tests
+## Coding conventions
 
-Tests are under `tests/unit/` and `tests/integration/`.
+- Add type hints. mypy runs in strict mode.
+- Do not block the event loop. Use async libraries or `asyncio.to_thread`.
+- Secrets use `SecretStr` and have no default value.
+- Log with the standard `logging` module. Never log a secret.
+- Validate tool arguments against the discovered schema before a tool call.
+- Write source code, identifiers and documents in English.
+- Do not add a frontend framework or a bundler.
 
-- Unit tests cover tool adaptation, orchestration limits, tool-category normalization and metric calculation.
-- Integration tests cover PostgreSQL, migrations and MCP adapters with controlled fixtures or explicit provider tests.
-- External services may be mocked; the application's own business services and database must not be mocked in integration tests.
-- Run the full local check script before submitting changes.
+## Dependency management
 
-## 7. Evaluation changes
+- Dependencies are in `pyproject.toml`. Commit the file `uv.lock`.
+- Add a dependency: `uv add <package>`. Add a development dependency: `uv add --dev <package>`.
+- Never edit `uv.lock` by hand.
+- Do not add a dependency for a few lines of code.
+- Do not add LangChain or LangGraph. The project scope excludes them.
+- Run `uv run pip-audit` after dependency changes.
 
-When changing prompts, tool mapping or orchestration:
+## Git workflow
 
-1. Keep dataset cases stable unless the expected behavior itself changes.
-2. Record dataset and prompt versions.
-3. Run deterministic evaluation.
-4. Inspect failed cases, not only the aggregate percentage.
-5. Do not report unexecuted tests as passing.
-6. If adding a live run, explicitly acknowledge API usage and cost.
+1. Update `main`: `git switch main && git pull`.
+2. Create a branch: `git switch -c feat/<short-name>`.
+3. Commit small, focused changes.
+4. Push the branch and open a review request into `main`.
+5. Merge after review and a passing check run.
 
-## 8. Git workflow
+## Branch conventions
 
-Use Conventional Commit messages. Keep each change focused. Do not push or deploy unless the owner asks. Do not include `.env`, private keys, provider credentials or real user conversations in commits.
+- `feat/<name>` for features.
+- `fix/<name>` for bug fixes.
+- `docs/<name>` for documentation.
+- `chore/<name>` for maintenance.
 
-## 9. Documentation validation
+## Commit conventions
 
-Update the owner document for any changed behavior. Run the personal platform documentation validator when available:
+Use Conventional Commits: `<type>(<scope>): <summary>`. Types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
 
-```bash
-<platform>/scripts/validate-docs.sh <project-root>
-```
+- Write the summary in the imperative mood, at most 72 characters.
+- Explain the reason in the body when it is not obvious.
+- Never put a secret in a commit.
 
-The validator checks a Simplified Technical English-inspired subset. Do not claim formal ASD-STE100 compliance.
+## Pull request requirements
+
+- The change has one purpose.
+- All checks pass: lint, types, unit tests and integration tests.
+- The description states what changed and why.
+- Documentation changes are in the same change as the code.
+- New behavior has tests.
+
+## Testing requirements
+
+- Run `uv run pytest -m unit` for fast checks.
+- Run `uv run pytest` for all tests. Integration tests skip when `TEST_DATABASE_URL` is not set.
+- Unit tests use no network and no real services. Mock the OpenAI client and the MCP calls.
+- Database tests use real PostgreSQL. The database name must end with `_test`.
+- Do not use SQLite in place of PostgreSQL.
+- Unit tests never call the real OpenAI API.
+- Run the deterministic evaluation: `uv run python -m app.evaluation.run`. It checks the harness against recorded decisions.
+- The live evaluation uses the `--live` flag. It calls OpenAI and the providers and costs money. Run it only with approval.
+
+The deterministic score does not measure a live model. Report it as a harness check.
+
+## Ruff and linting
+
+- Check: `uv run ruff check .`.
+- Format: `uv run ruff format .`.
+- Types: `uv run mypy app tests news_mcp`.
+- The line length is 100. The rule set is in `pyproject.toml`.
+- Fix findings. Add an ignore only with a comment that gives the reason.
+
+## Database migration development
+
+Prerequisites:
+
+- A PostgreSQL database is running.
+- The settings point to it.
+
+WARNING: Never change a migration that is already on `main`. Add a new one.
+
+1. Change the model in `app/models/`.
+2. Create the migration: `uv run alembic revision --autogenerate --rev-id 0002 -m "short description"`.
+3. Read the generated file and correct it.
+4. Apply it: `uv run alembic upgrade head`.
+5. Run `uv run alembic check`. It must report no changes.
+
+One schema change goes in one migration. Never run migrations in the container start command.
+
+## Adding features
+
+1. Write the test that describes the behavior.
+2. Add the smallest code that passes the test.
+3. Update the requirements document and the architecture document when the design changes.
+4. Update the user guide when behavior changes.
+5. Run `./scripts/check.sh`.
+
+To add an evaluation case, edit the dataset file in `evaluation/datasets/`. Add a matching recorded decision in `evaluation/fixtures/`. Raise the dataset version.
+
+## Adding integrations
+
+- Keep each external system behind one module with a small interface.
+- Read keys and URLs from the settings module.
+- Add the new variables to `.env.example` and to the administration guide.
+- Discover tools from the provider. Do not hard-code tool schemas.
+- Add the tool prefix and a tool category for evaluation.
+- Mock the provider in unit tests. Test the real connection only in an integration test.
+
+## Updating documentation
+
+- Each topic has one owner document. Link to the owner instead of copying text.
+- Use the terms of the glossary.
+- Record decisions in `docs/decision-log.md`. Add an ADR for a large decision.
+- Run the platform script `scripts/validate-docs.sh <project-root>`.
+
+The script checks a subset of simplified language rules. It does not prove ASD-STE100 compliance.
+
+## Code review requirements
+
+- The reviewer reads the tests first.
+- The reviewer checks error handling, secrets, tool-output handling and migrations.
+- The author answers each comment before the merge.
+- A decision to break a platform rule needs an entry in the decision log.
+
+## Topics owned by other documents
+
+- Using the application: see the [user guide](user-guide.md).
+- Deployment, operation, backup and rollback: see the [deployment and administration guide](deployment-administration-guide.md).
+- Terms: see the [glossary](glossary.md).

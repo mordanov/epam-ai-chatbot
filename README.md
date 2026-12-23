@@ -39,3 +39,17 @@ The implementation is intentionally specified as one continuous Claude Code task
 Claude Code should inspect the repository and installed miveralta skills, make an internal checklist, then implement the complete application end-to-end without pausing for plan approval or intermediate user confirmation. It must run all feasible checks and report honestly what passed, what could not be verified, and any manual action still required.
 
 Do not ask Claude Code to stop after a plan, skeleton or first vertical slice. External service outages must be handled through configurable integrations, mocked tests and graceful degraded behavior while the rest of the application is completed.
+
+## Run locally
+
+```bash
+cp .env.example .env            # fill OPENAI_API_KEY, OPENAI_MODEL, POSTGRES_PASSWORD
+docker compose build
+docker compose up -d postgres
+docker compose run --rm migrate
+docker compose up -d            # frontend on http://127.0.0.1:8080 (override file)
+```
+
+Checks: `./scripts/check.sh` (ruff, mypy, pytest). Evaluation: `uv run python -m app.evaluation.run`. See `docs/` for details.
+
+Status: DNS, TLS and public deployment are documented as planned only. The live OpenAI path and the manual groundedness review have not been run.

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weather &amp; News Chatbot</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar" aria-label="Conversations">
+        <button id="new-chat" type="button" class="primary">+ New chat</button>
+        <ul id="conversation-list" class="conversation-list"></ul>
+      </aside>
+      <main class="chat">
+        <header class="chat-header">
+          <h1>Weather &amp; News</h1>
+          <p>Ask about the weather, the latest news, or anything else.</p>
+        </header>
+        <div id="error" class="error" role="alert" hidden></div>
+        <section id="messages" class="messages" aria-live="polite"></section>
+        <form id="composer" class="composer" autocomplete="off">
+          <label for="input" class="visually-hidden">Message</label>
+          <textarea id="input" rows="2" maxlength="4000" required
+            placeholder="What is the weather in Malaga?"></textarea>
+          <button id="send" type="submit" class="primary">Send</button>
+        </form>
+      </main>
+    </div>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

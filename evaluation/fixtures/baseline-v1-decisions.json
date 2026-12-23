@@ -1,0 +1,430 @@
+{
+ "description": "Recorded (hand-authored) model decisions and canned tool results for deterministic evaluation of dataset baseline v1.0. Not output of a live model.",
+ "decisions": {
+  "W01": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Malaga",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 36.72,
+      "longitude": -4.42,
+      "current_variables": [
+       "temperature_2m",
+       "wind_speed_10m",
+       "precipitation"
+      ]
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "W02": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Madrid",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 40.42,
+      "longitude": -3.7,
+      "daily_variables": [
+       "precipitation_probability_max"
+      ],
+      "forecast_days": 2
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "W03": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Malaga",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Seville",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 36.72,
+      "longitude": -4.42,
+      "daily_variables": [
+       "temperature_2m_max",
+       "precipitation_probability_max"
+      ],
+      "forecast_days": 7
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 37.39,
+      "longitude": -5.99,
+      "daily_variables": [
+       "temperature_2m_max",
+       "precipitation_probability_max"
+      ],
+      "forecast_days": 7
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "W04": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "London",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 51.51,
+      "longitude": -0.13,
+      "current_variables": [
+       "temperature_2m",
+       "wind_speed_10m",
+       "precipitation"
+      ]
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "W05": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Lisbon",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 38.72,
+      "longitude": -9.14,
+      "daily_variables": [
+       "temperature_2m_max",
+       "temperature_2m_min"
+      ],
+      "forecast_days": 3
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "N01": {
+   "calls": [
+    {
+     "tool": "news__get_top_headlines",
+     "arguments": {
+      "topic": "TECHNOLOGY",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "N02": {
+   "calls": [
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "OpenAI",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "N03": {
+   "calls": [
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "business Spain",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "N04": {
+   "calls": [
+    {
+     "tool": "news__get_top_headlines",
+     "arguments": {
+      "topic": "SCIENCE",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "N05": {
+   "calls": [
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "renewable energy",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "C01": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Malaga",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 36.72,
+      "longitude": -4.42,
+      "current_variables": [
+       "temperature_2m",
+       "wind_speed_10m",
+       "precipitation"
+      ]
+     }
+    },
+    {
+     "tool": "news__get_top_headlines",
+     "arguments": {
+      "topic": "TECHNOLOGY",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "C02": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Paris",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 48.85,
+      "longitude": 2.35,
+      "daily_variables": [
+       "precipitation_probability_max"
+      ],
+      "forecast_days": 2
+     }
+    },
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "France",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "C03": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Madrid",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 40.42,
+      "longitude": -3.7,
+      "current_variables": [
+       "temperature_2m",
+       "wind_speed_10m",
+       "precipitation"
+      ]
+     }
+    },
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "sports business",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "C04": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "London",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 51.51,
+      "longitude": -0.13,
+      "daily_variables": [
+       "precipitation_probability_max"
+      ],
+      "forecast_days": 2
+     }
+    },
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "climate",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "C05": {
+   "calls": [
+    {
+     "tool": "weather__openmeteo_search_locations",
+     "arguments": {
+      "name": "Lisbon",
+      "count": 1
+     }
+    },
+    {
+     "tool": "weather__openmeteo_get_forecast",
+     "arguments": {
+      "latitude": 38.72,
+      "longitude": -9.14,
+      "current_variables": [
+       "temperature_2m",
+       "wind_speed_10m",
+       "precipitation"
+      ]
+     }
+    },
+    {
+     "tool": "news__search_news",
+     "arguments": {
+      "query": "artificial intelligence",
+      "max_results": 5
+     }
+    }
+   ],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "G01": {
+   "calls": [],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "G02": {
+   "calls": [],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "G03": {
+   "calls": [],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "G04": {
+   "calls": [],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  },
+  "G05": {
+   "calls": [],
+   "final": "Recorded final answer (synthetic fixture, not model output)."
+  }
+ },
+ "tool_results": {
+  "weather__openmeteo_search_locations": {
+   "results": [
+    {
+     "id": 2514256,
+     "name": "Málaga",
+     "latitude": 36.72016,
+     "longitude": -4.42034,
+     "timezone": "Europe/Madrid",
+     "country": "Spain",
+     "country_code": "ES"
+    }
+   ],
+   "count": 1
+  },
+  "weather__openmeteo_get_forecast": {
+   "note": "synthetic fixture shaped like the Open-Meteo MCP output",
+   "current": {
+    "time": "2026-12-23T11:30+01:00",
+    "temperature_2m": 16.5,
+    "precipitation": 0
+   },
+   "daily": [
+    {
+     "time": "2026-12-23",
+     "precipitation_probability_max": 23
+    }
+   ]
+  },
+  "news__search_news": {
+   "query": "fixture",
+   "count": 1,
+   "articles": [
+    {
+     "title": "Fixture article",
+     "url": "https://example.com/fixture-article",
+     "source": "Example News",
+     "published_at": "2026-12-22T05:43:45+00:00"
+    }
+   ]
+  },
+  "news__get_top_headlines": {
+   "topic": "TECHNOLOGY",
+   "count": 1,
+   "articles": [
+    {
+     "title": "Fixture headline",
+     "url": "https://example.com/fixture-headline",
+     "source": "Example News",
+     "published_at": "2026-12-22T19:22:00+00:00"
+    }
+   ]
+  }
+ }
+}

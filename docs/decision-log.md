@@ -8,16 +8,25 @@
 | D-004 | Database | Accepted | PostgreSQL with async SQLAlchemy 2, asyncpg and Alembic. |
 | D-005 | Agent design | Accepted | One custom Python orchestrator using OpenAI Responses API function calling. See ADR-001. |
 | D-006 | MCP ownership | Accepted | Backend owns MCP sessions, tool discovery and execution. See ADR-002. |
-| D-007 | Weather provider | Provisional | Open-Meteo MCP; endpoint and tools must be verified before implementation. |
-| D-008 | News provider | Provisional | No-key RSS/news MCP; endpoint and tools must be verified before implementation. |
+| D-007 | Weather provider | Accepted | Third-party hosted Open-Meteo MCP at `https://open-meteo.caseyjhand.com/mcp` (Streamable HTTP, 12 tools). Verified live on 2026-12-23. Uptime is not guaranteed. `mcp.open-meteo.com` does not resolve. |
+| D-008 | News provider | Accepted | In-repository `news_mcp` server over Google News RSS. See ADR-004. The tested third-party package was unusable. |
 | D-009 | Evaluation | Accepted | Exact-set Tool Selection Accuracy, minimum 20 cases. See ADR-003. |
 | D-010 | Public DNS | Accepted | `agentic-ai-epam-chatbot.miveralta.ru`; DNS/TLS configuration not yet verified. |
 | D-011 | Engineering skills | Accepted | Use the user's `miveralta-skills` repository; do not duplicate or modify its skills. |
+| D-013 | `uv` in Dockerfile | Accepted | The image installs `uv==0.12.3` from PyPI. The platform template copies it from `ghcr.io`, which returned 403 for the local credentials. Revert to the template when registry access works. |
 | D-012 | Python minor version | Accepted | Python 3.12, following the platform default, supersedes the earlier draft's 3.13 proposal. |
+
+| D-014 | Evaluation mode | Accepted | The default run uses hand-authored recorded decisions. It validates the harness, not a live model. Live mode needs `--live`. |
+| D-015 | Deployment mode | Accepted | Shared VPS mode (web-folders). One workflow builds two images and deploys four services with the platform script. The shared `recipes-db` replaces the local `postgres` service. See `deploy/web-folders/`. Applied to the local `web-folders` working tree only (uncommitted, not deployed). |
 
 ## Open decisions
 
 - Confirm exact OpenAI model ID supported by the user's API account.
-- Verify exact MCP provider endpoints, transport and tool schemas.
+- Run the live evaluation and the manual groundedness review. Both need a real OpenAI key and were not done.
+- Decide whether to keep the third-party weather endpoint or self-host a weather MCP server.
+- Check the Google News RSS terms for public use.
 - Confirm target VPS PostgreSQL major version and matching CI image.
 - Confirm DNS record and shared Nginx site onboarding details.
+- Apply the infrastructure change, set the six GitHub secrets and run the first deploy.
+- Confirm that the infrastructure manifest accepts `health_path: /health/live`.
+- Confirm `mordanov` as the GHCR image owner.

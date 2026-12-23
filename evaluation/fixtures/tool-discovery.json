@@ -1,0 +1,281 @@
+{
+ "_comment": "Tool definitions discovered through the official MCP SDK on 2026-12-23. weather: https://open-meteo.caseyjhand.com/mcp (open-meteo-mcp-server 0.7.0, subset of 12 tools); news: this repo's news_mcp sidecar.",
+ "weather": [
+  {
+   "name": "openmeteo_search_locations",
+   "description": "Resolve a place name or postal code to ranked coordinate matches with country, region, elevation, timezone, and population. Required prerequisite for name-based queries — all weather tools take latitude/longitude, not place names. Search by a bare place name (\"Paris\", \"Mount Rainier\") or with one exact qualifier after a comma: a country name, a two-letter country code, a first-level administrative area, or that area’s abbreviation (\"Paris, France\", \"Springfield, IL\"). Only the text between the first and second comma is used; a space-separated suffix (\"Baoding Hebei\") or partial qualifier (\"Springfield, Illin\") can miss. An abbreviation that is also a country code reads as the administrative area (\"IL\" is Illinois, not Israel), so use the country input (ISO 3166-1 alpha-2, e.g. \"US\", \"IL\") for unambiguous country filtering and read admin1 and country on each ranked result. Populated places, countries, and some landmarks are indexed, though landmark coverage varies. Postal-code coverage is partial and varies by country, whatever the code’s format; set country with a postal code, because one code can exist in several countries. Returns up to count matches (default 5, at most 100), ranked by population and relevance.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Place name or postal code to search — a bare city, region, or landmark (\"Seattle\", \"Mount Rainier\"), a postal code (\"98101\"), or a name followed by one exact comma qualifier: a country name, two-letter country code, first-level administrative area, or its abbreviation (\"Paris, France\", \"Springfield, IL\"). Only text between the first and second comma is used; text after a second comma is ignored and reported in notice. Avoid space-separated suffixes (\"Baoding\", not \"Baoding Hebei\") or partial qualifiers (\"Springfield, Illin\"). An abbreviation that is also a country code reads as the administrative area (\"IL\" is Illinois, not Israel); use the country input for unambiguous country filtering. Landmark coverage varies. Postal-code coverage is partial and varies by country, whatever the code’s format; set country with a postal code, because one code can exist in several countries. A one- or two-character native-script name (\"서울\", \"大阪\") needs the full administrative name (\"서울특별시\", \"大阪市\") or the romanized name (\"Seoul\", \"Osaka\") — see the language field. Weather tools require coordinates — use the lat/lon from this result."
+     },
+     "country": {
+      "description": "ISO 3166-1 alpha-2 country code (e.g. \"US\", \"FR\") to disambiguate places that share a name. Omit for a global search.",
+      "type": "string",
+      "pattern": "^[A-Za-z]{2}$"
+     },
+     "count": {
+      "default": 5,
+      "type": "integer",
+      "minimum": 1,
+      "description": "Matches to return, most relevant first. Default 5; a larger value returns at most 100 and says so. Ask for more to reach smaller places that share a common name such as \"Springfield\" or \"Portland\": the geocoder has no offset, so a place ranked past count is reached only by a larger count or by setting country."
+     },
+     "language": {
+      "default": "en",
+      "description": "Language for matching and returning place names (two- or three-letter ISO 639 code, e.g., \"en\", \"de\", \"zh\"; trimmed, lowercased, and cut on \"-\" or \"_\" to the primary subtag, so \"DE\", \"de-DE\", \"pt_BR\", and \"zh-Hans-CN\" resolve to \"de\", \"pt\", and \"zh\"). A code without translations falls back to English or the native name. Blank values use \"en\"; a value whose primary subtag is not two or three ASCII letters falls back to \"en\" and is reported in notice. The API matches name against the localized index for this language, so set it to match the script of name — e.g. language \"zh\" for \"上海\", \"ru\" for \"Москва\". This resolves a native-script name of three or more characters, which is matched by normalized prefix; a one- or two-character name must equal an index entry exactly, so setting language alone will not find \"서울\" or \"大阪\" — retry those with the full administrative name (\"서울특별시\", \"大阪市\") or the romanized name (\"Seoul\", \"Osaka\"). Default \"en\"; a query in a recognized non-Latin script (CJK, Hangul, Cyrillic, Arabic, Greek, Hebrew, Thai, Devanagari) that misses under a clean \"en\" selection (omitted, blank, \"EN\", \"en-US\") is retried once with the language inferred from its script, and effective_language on the response names that language when the retry supplied the results.",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "additionalProperties": false
+   }
+  },
+  {
+   "name": "openmeteo_get_forecast",
+   "description": "Weather forecast for coordinates: hourly and/or daily variables for up to 16 days ahead, with optional past_days (up to 92) for recent history — or start_date and end_date together for specific dates inside that window, about 92 days back to 16 days ahead (a date outside it is rejected naming the window Open-Meteo serves today; older observed weather belongs to openmeteo_get_historical). One window per call: a date range is mutually exclusive with forecast_days and a non-zero past_days, and needs both ends — a lone start_date or end_date is rejected. Use past_days or a date range instead of openmeteo_get_historical for dates within the last week, since the archive’s ERA5 components lag by about a week. For forecast verification against archived runs, append _previous_day0 through _previous_day7 to any hourly_variables or current_variables entry (e.g., \"temperature_2m_previous_day1\", \"temperature_2m_previous_day3\"): the call routes automatically to Open-Meteo’s Previous Runs API (most models archived from January 2024) in one request alongside any daily_variables, current_variables, models, and elevation, where each row’s timestamp is the valid time and _previous_dayN is the value predicted N days earlier (daily_variables does not support _previous_dayN). Returns per-timestamp records — each hourly entry contains a \"time\" field (ISO 8601 with the UTC offset that instant observes, e.g. \"2026-11-01T01:00-08:00\") plus one key per requested variable; each daily entry contains a \"time\" field (YYYY-MM-DD) plus requested variables, with sunrise, sunset, moonrise, and moonset carrying an offset like hourly time. Common hourly variables: temperature_2m, precipitation, wind_speed_10m, relative_humidity_2m, cloud_cover, uv_index, apparent_temperature, precipitation_probability, weather_code, surface_pressure, visibility, wind_direction_10m, wind_gusts_10m, dew_point_2m. Common daily variables: temperature_2m_max, temperature_2m_min, precipitation_sum, wind_speed_10m_max, sunrise, sunset, uv_index_max, precipitation_hours, weather_code. Set current_variables for conditions at this instant — Open-Meteo serves those from 15-minute model data, which is more precise than picking the nearest hourly row, and the response carries a current object plus a current_units map, alongside either window. Set models to compare deterministic models side by side (e.g., [\"ncep_gfs_seamless\", \"ecmwf_ifs025\", \"dwd_icon_seamless\"]) — where they disagree, the forecast is uncertain. With 2+ models every hourly and daily key carries the model name as a suffix (temperature_2m_ecmwf_ifs025); with models omitted the data is Open-Meteo’s best_match blend. A wide window — a large past_days or date range plus many hourly variables — produces thousands of records; these spill to a DataCanvas when canvas is enabled, returning canvas_id and table_name with truncated: true — inspect the staged columns with openmeteo_dataframe_describe, then query the full set with openmeteo_dataframe_query. Pass stage: true or an existing canvas_id to stage smaller inline-sized results on a canvas too (returning all rows with truncated: false alongside canvas_id and table_name). With canvas disabled, oversized results return a bounded preview instead. At least one of current_variables, hourly_variables, or daily_variables is required.",
+   "inputSchema": {
+    "type": "object",
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+     "latitude": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90,
+      "description": "Latitude in decimal degrees (e.g., 47.6062 for Seattle). Use openmeteo_search_locations to resolve a place name to coordinates."
+     },
+     "longitude": {
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180,
+      "description": "Longitude in decimal degrees (e.g., -122.3321 for Seattle)."
+     },
+     "elevation": {
+      "description": "Site elevation in meters above sea level (-500 to 9000, decimals allowed). Omitted, Open-Meteo uses the terrain DEM elevation at the coordinate; set 0 explicitly for sea level. Temperature follows the height (about 0.65 °C per 100 m), and dew point and surface pressure move with it. On most forecast, historical, and ensemble models, rain and snowfall are split again at the adjusted temperature, so a higher site can turn rain into snow while total precipitation stays the same. A fine-grid model can also answer from a neighboring cell whose height fits better, which can change any variable, wind and total precipitation included; cell_selection \"nearest\" keeps the cell fixed.",
+      "type": "number",
+      "minimum": -500,
+      "maximum": 9000
+     },
+     "current_variables": {
+      "description": "Variables to return for the current instant (e.g., [\"temperature_2m\", \"precipitation\", \"wind_speed_10m\", \"weather_code\"]). Uses Open-Meteo's 15-minute current-conditions data, so it answers \"what is it doing right now?\" without requesting an hourly series and picking a row. Takes the hourly variable names; a daily-only name such as precipitation_sum belongs in daily_variables and is rejected here. Append _previous_day0 through _previous_day7 (e.g., \"temperature_2m_previous_day1\") to route the call to Open-Meteo's Previous Runs API and fetch what was predicted N days earlier. Satisfies the variable requirement on its own.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "hourly_variables": {
+      "description": "Hourly variables to fetch (e.g., [\"temperature_2m\", \"precipitation\", \"wind_speed_10m\", \"relative_humidity_2m\", \"cloud_cover\", \"uv_index\", \"apparent_temperature\"]). Hourly names only — a daily aggregate such as precipitation_sum or wind_speed_10m_max belongs in daily_variables and is rejected here. Append _previous_day0 through _previous_day7 (e.g., \"temperature_2m_previous_day1\", \"temperature_2m_previous_day3\") to route the call to Open-Meteo's Previous Runs API and compare archived forecast runs at the same valid time (most models archived from January 2024). At least one of current_variables, hourly_variables, or daily_variables is required.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "daily_variables": {
+      "description": "Daily summary variables (e.g., [\"temperature_2m_max\", \"temperature_2m_min\", \"precipitation_sum\", \"wind_speed_10m_max\", \"sunrise\", \"sunset\", \"uv_index_max\"]). Daily names only — an hourly name such as cloud_cover or temperature_2m belongs in hourly_variables and is rejected here; for a daily summary of an hourly variable use its published aggregate (cloud_cover_max, cloud_cover_mean, cloud_cover_min). moonrise, moonset, and moon_phase are daily names too; moon_phase runs from 0 to 1, where 0 and 1 are the new moon, 0.25 first quarter, 0.5 full, and 0.75 last quarter. Does not support _previous_dayN lead-time suffixes (rejected upstream with HTTP 400), though daily_variables can accompany _previous_day0–_previous_day7 hourly_variables or current_variables in the same Previous Runs request. At least one of current_variables, hourly_variables, or daily_variables is required.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "models": {
+      "description": "Deterministic forecast models to read from, to compare modeling centers side by side. Documented: best_match, ecmwf_ifs, ecmwf_ifs025, ecmwf_aifs025_single, cma_grapes_global, ncep_gfs_seamless, ncep_gfs_global, ncep_hrrr_conus, ncep_nbm_conus, ncep_rrfs_conus, ncep_rrfs_north_america, ncep_aigfs025, ncep_hgefs025_ensemble_mean, jma_seamless, jma_msm, jma_gsm, dwd_icon_seamless, dwd_icon_global, dwd_icon_global_native, dwd_aicon_global_native, dwd_icon_eu, dwd_icon_eu_native, dwd_icon_d2, dwd_icon_d2_native, dwd_icon_d2_ruc_native, cmc_gem_seamless, cmc_gem_gdps, cmc_gem_rdps, cmc_gem_hrdps, cmc_gem_hrdps_west, meteofrance_seamless, meteofrance_arpege_world, meteofrance_arpege_europe, meteofrance_arome_france, meteofrance_arome_france_hd, italia_meteo_arpae_icon_2i, metno_seamless, metno_nordic, knmi_seamless, knmi_harmonie_arome_europe, knmi_harmonie_arome_netherlands, dmi_seamless, dmi_harmonie_arome_europe, ukmo_seamless, ukmo_global_deterministic_10km, ukmo_uk_deterministic_2km, meteoswiss_icon_seamless, meteoswiss_icon_ch1, meteoswiss_icon_ch2, geosphere_seamless, geosphere_claef_austria, chmi_aladin_seamless, chmi_aladin_central_europe_2km, chmi_aladin_cz_1km. Older spellings such as gfs_seamless, icon_seamless, icon_d2, and gfs_hrrr still resolve. Omit to use Open-Meteo's best_match blend. With 2+ models every hourly and daily column and unit key is suffixed with the model name (temperature_2m_max_ecmwf_ifs025); one model keeps plain names. Regional models serve only their own domain: when every requested model misses the coordinate the call fails as coverage_gap, and when only some do, Open-Meteo drops those and the notice names them, or, when one model is left with unsuffixed columns, says the values cannot be attributed to a model. current_variables takes at most one model. A name outside this list is sent upstream rather than rejected here.",
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "forecast_days": {
+      "description": "Number of forecast days (1–16). Omit for 7. Mutually exclusive with start_date/end_date — omit it entirely when sending a date range.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16
+     },
+     "past_days": {
+      "default": 0,
+      "description": "Include this many days of past data before today (0–92). Use for recent history — the archive’s ERA5 components lag by about a week. Default 0. Must stay 0 when start_date/end_date are used.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 92
+     },
+     "start_date": {
+      "description": "First day of a date range (YYYY-MM-DD, e.g., \"2026-12-04\"), for specific dates in place of forecast_days / past_days. Must fall inside the window the endpoint serves — about 92 days back to 16 days ahead on standard forecast calls (older observed weather belongs to openmeteo_get_historical), or back to around January 2024 when hourly_variables or current_variables includes _previous_day0–_previous_day7 (Previous Runs API). Requires end_date — the pair must be sent together, and neither combines with forecast_days or a non-zero past_days.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+     },
+     "end_date": {
+      "description": "Last day of the date range (YYYY-MM-DD, inclusive). Must be on or after start_date, inside the same window. Requires start_date — the pair must be sent together, and neither combines with forecast_days or a non-zero past_days.",
+      "type": "string",
+      "format": "date",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+     },
+     "temperature_unit": {
+      "default": "celsius",
+      "description": "Temperature unit. Default \"celsius\".",
+      "type": "string",
+      "enum": [
+       "celsius",
+       "fahrenheit"
+      ]
+     },
+     "wind_speed_unit": {
+      "default": "kmh",
+      "description": "Wind speed unit: \"kmh\" (km/h), \"mph\", \"ms\" (m/s), or \"kn\" (knots). Default \"kmh\".",
+      "type": "string",
+      "enum": [
+       "kmh",
+       "mph",
+       "ms",
+       "kn"
+      ]
+     },
+     "precipitation_unit": {
+      "default": "mm",
+      "description": "Precipitation unit: \"mm\" or \"inch\". Default \"mm\".",
+      "type": "string",
+      "enum": [
+       "mm",
+       "inch"
+      ]
+     },
+     "cell_selection": {
+      "description": "Which grid cell answers the coordinate. Omitted, Open-Meteo picks a land cell, so a point offshore reads conditions on shore. Set \"sea\" for a point on the water — wind for sailing, surf, or offshore wind — so a water cell answers; keep the default for a point on land, which \"sea\" moves onto the water. \"nearest\" takes the closest cell, land or water. The response latitude and longitude name the cell that answered.",
+      "type": "string",
+      "enum": [
+       "land",
+       "sea",
+       "nearest"
+      ]
+     },
+     "tilt": {
+      "description": "Panel tilt in degrees from horizontal (0–90: 0 flat, 90 vertical), for global_tilted_irradiance and global_tilted_irradiance_instant. Omitted, Open-Meteo computes them for a horizontal surface, the same irradiance as shortwave_radiation and shortwave_radiation_instant, and the notice says so. No other variable reads it.",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 90
+     },
+     "azimuth": {
+      "description": "Panel azimuth in degrees (-180–180): 0 south, -90 east, 90 west, ±180 north. Applies to global_tilted_irradiance and global_tilted_irradiance_instant once tilt is above 0. Omitted with tilt set, Open-Meteo faces the panel south (0) and the notice says so; a panel in the Southern Hemisphere usually faces north (180). No other variable reads it.",
+      "type": "number",
+      "minimum": -180,
+      "maximum": 180
+     },
+     "timezone": {
+      "default": "auto",
+      "description": "IANA timezone (e.g., \"America/Los_Angeles\") or \"auto\" to use the location's local timezone. Default \"auto\". The timezone from openmeteo_search_locations is ideal to pass here.",
+      "type": "string"
+     },
+     "canvas_id": {
+      "description": "DataCanvas token to stage this response onto. When supplied, stages the full hourly/daily rows onto that canvas at any size — both when a wide result spills (truncated: true) and when a smaller result fits inline (truncated: false), so multiple queries can be joined in SQL via openmeteo_dataframe_query. Omit to create a fresh canvas when a result spills or stage: true is set. An unknown or expired canvas_id gets a fresh canvas too, and the notice says so.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{10}$"
+     },
+     "stage": {
+      "default": false,
+      "description": "Stage the full hourly/daily rows on a DataCanvas even when the response fits inline (truncated: false), so you can query them with openmeteo_dataframe_query. Pass canvas_id alongside it to add a table to an existing canvas, or omit canvas_id to create a fresh one. Ignored when there are no hourly or daily rows (a current_variables-only call) or when DataCanvas is disabled — the notice says so. Default false.",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "latitude",
+     "longitude"
+    ],
+    "additionalProperties": false
+   }
+  }
+ ],
+ "news": [
+  {
+   "name": "search_news",
+   "description": "Search the latest news articles about a topic, person, company or place.",
+   "inputSchema": {
+    "properties": {
+     "query": {
+      "description": "Search phrase.",
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+     },
+     "max_results": {
+      "default": 5,
+      "description": "Articles to return.",
+      "maximum": 10,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "language": {
+      "default": "en",
+      "description": "ISO 639-1 code.",
+      "pattern": "^[a-z]{2}$",
+      "type": "string"
+     },
+     "country": {
+      "default": "US",
+      "description": "ISO 3166-1 alpha-2.",
+      "pattern": "^[A-Z]{2}$",
+      "type": "string"
+     }
+    },
+    "required": [
+     "query"
+    ],
+    "type": "object"
+   }
+  },
+  {
+   "name": "get_top_headlines",
+   "description": "Get the current top headlines, optionally for one section such as TECHNOLOGY.",
+   "inputSchema": {
+    "properties": {
+     "topic": {
+      "anyOf": [
+       {
+        "enum": [
+         "WORLD",
+         "NATION",
+         "BUSINESS",
+         "TECHNOLOGY",
+         "ENTERTAINMENT",
+         "SPORTS",
+         "SCIENCE",
+         "HEALTH"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "News section. Omit for top stories."
+     },
+     "max_results": {
+      "default": 5,
+      "description": "Articles to return.",
+      "maximum": 10,
+      "minimum": 1,
+      "type": "integer"
+     },
+     "language": {
+      "default": "en",
+      "description": "ISO 639-1 code.",
+      "pattern": "^[a-z]{2}$",
+      "type": "string"
+     },
+     "country": {
+      "default": "US",
+      "description": "ISO 3166-1 alpha-2.",
+      "pattern": "^[A-Z]{2}$",
+      "type": "string"
+     }
+    },
+    "type": "object"
+   }
+  }
+ ]
+}

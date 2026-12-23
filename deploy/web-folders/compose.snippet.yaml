@@ -1,0 +1,125 @@
+# Add NEW services to the infra docker-compose.yaml (web-folders). Never edit another app's lines.
+# Required variables in the infra .env (names only; values go to the VPS .env by the owner):
+#   EPAM_CHATBOT_IMAGE_TAG        set by the deploy script to sha-<commit>
+#   EPAM_CHATBOT_OPENAI_API_KEY   required secret
+#   EPAM_CHATBOT_OPENAI_MODEL     required, a model your OpenAI account supports
+#   EPAM_CHATBOT_POSTGRES_DB / _USER / _PASSWORD   required; the password has no default;
+#                                 db-password-sync creates the role and the database
+#   EPAM_CHATBOT_PRIMARY_DOMAIN / EPAM_CHATBOT_SERVER_NAMES   for the nginx templates
+# Two images: <owner>/agentic-ai-epam-chatbot runs app, migrate and news-mcp;
+# <owner>/agentic-ai-epam-chatbot-frontend serves the static files. Both use the same tag.
+# The own postgres service of the repository compose file is NOT used here: the shared recipes-db is.
+x-epam-chatbot-image: &epam_chatbot_image
+  ghcr.io/mordanov/agentic-ai-epam-chatbot:${EPAM_CHATBOT_IMAGE_TAG:?set EPAM_CHATBOT_IMAGE_TAG}
+
+services:
+  epam-chatbot:
+    image: *epam_chatbot_image
+    restart: unless-stopped
+    environment: &epam_chatbot_env
+      ENVIRONMENT: production
+      LOG_LEVEL: INFO
+      OPENAI_API_KEY: ${EPAM_CHATBOT_OPENAI_API_KEY:?set EPAM_CHATBOT_OPENAI_API_KEY}
+      OPENAI_MODEL: ${EPAM_CHATBOT_OPENAI_MODEL:?set EPAM_CHATBOT_OPENAI_MODEL}
+      POSTGRES_HOST: recipes-db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${EPAM_CHATBOT_POSTGRES_DB:?set EPAM_CHATBOT_POSTGRES_DB}
+      POSTGRES_USER: ${EPAM_CHATBOT_POSTGRES_USER:?set EPAM_CHATBOT_POSTGRES_USER}
+      POSTGRES_PASSWORD: ${EPAM_CHATBOT_POSTGRES_PASSWORD:?set EPAM_CHATBOT_POSTGRES_PASSWORD}
+      WEATHER_MCP_URL: https://open-meteo.caseyjhand.com/mcp
+      NEWS_MCP_URL: http://epam-chatbot-news-mcp:8000/mcp
+      CORS_ORIGINS: "[]"
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    depends_on:
+      recipes-db:
+        condition: service_healthy
+      db-password-sync:
+        condition: service_completed_successfully
+      epam-chatbot-migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  epam-chatbot-migrate:
+    image: *epam_chatbot_image
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment: *epam_chatbot_env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    depends_on:
+      recipes-db:
+        condition: service_healthy
+      db-password-sync:
+        condition: service_completed_successfully
+
+  # In-repository news MCP server (ADR-004). It has no authentication and serves public RSS data only.
+  # On the shared network other apps can reach it. Keep that in mind before you add secrets to it.
+  epam-chatbot-news-mcp:
+    image: *epam_chatbot_image
+    command: ["python", "-m", "news_mcp", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Static files. The shared nginx routes /api/ and /health/ to epam-chatbot itself,
+  # so the proxy rules inside this image are not used in this mode.
+  epam-chatbot-frontend:
+    image: ghcr.io/mordanov/agentic-ai-epam-chatbot-frontend:${EPAM_CHATBOT_IMAGE_TAG:?set EPAM_CHATBOT_IMAGE_TAG}
+    restart: unless-stopped
+    expose:
+      - "8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+
+# The infra compose file also needs, in the environment of BOTH recipes-db and db-password-sync:
+#   EPAM_CHATBOT_POSTGRES_DB: ${EPAM_CHATBOT_POSTGRES_DB:-agentic_ai_chatbot}
+#   EPAM_CHATBOT_POSTGRES_USER: ${EPAM_CHATBOT_POSTGRES_USER:-agentic_ai_chatbot}
+#   EPAM_CHATBOT_POSTGRES_PASSWORD: ${EPAM_CHATBOT_POSTGRES_PASSWORD:?set EPAM_CHATBOT_POSTGRES_PASSWORD}
+# and, in the environment of the nginx service:
+#   EPAM_CHATBOT_PRIMARY_DOMAIN: ${EPAM_CHATBOT_PRIMARY_DOMAIN:-agentic-ai-epam-chatbot.miveralta.ru}
+#   EPAM_CHATBOT_SERVER_NAMES: ${EPAM_CHATBOT_SERVER_NAMES:-agentic-ai-epam-chatbot.miveralta.ru}

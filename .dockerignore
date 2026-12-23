@@ -1,0 +1,12 @@
+# Allow-list: everything is excluded unless listed below (D-24).
+*
+!pyproject.toml
+!uv.lock
+!app
+!news_mcp
+!alembic.ini
+!migrations
+!evaluation
+!frontend
+!docker
+**/__pycache__

@@ -28,17 +28,26 @@ The default evaluation mode must be deterministic and must not call paid OpenAI 
 
 If a live evaluation mode is added, require an explicit `--live` flag, print a cost/network warning, record model and prompt versions, and clearly label its results as live/non-deterministic.
 
-## Suggested commands
-
-The implementation should expose:
+## Commands
 
 ```bash
-uv run python -m app.evaluation.run --dataset evaluation/datasets/baseline-v1.json
+uv run python -m app.evaluation.run                 # deterministic, no OpenAI calls
+uv run python -m app.evaluation.run --live          # live model and providers; costs money
 uv run pytest -m unit
-uv run pytest -m integration
+uv run pytest -m integration                        # needs TEST_DATABASE_URL (database name ends with _test)
 ```
 
-If the final module or CLI differs, update this document and README together.
+Options: `--dataset`, `--fixtures`, `--discovery`. The command exits 0 only when accuracy is at least 0.90. It saves the run and each case result in PostgreSQL.
+
+## Fixtures
+
+- `fixtures/tool-discovery.json` holds tool schemas captured from the real providers.
+- `fixtures/baseline-v1-decisions.json` holds hand-authored recorded decisions and canned tool results for all 20 cases. It is synthetic.
+
+## Measured results
+
+- 2026-12-23, deterministic mode, dataset `baseline-v1`: 20 of 20 cases passed (100%). This checks the harness, the category mapping and the persistence. It does **not** measure a live model, because the decisions are recorded by hand.
+- Live mode: not run. It needs a real OpenAI key.
 
 ## Secondary manual groundedness review
 
@@ -48,3 +57,8 @@ Select at least ten representative answers. Compare each factual claim with the 
 - `0`: one or more material claims are unsupported, contradicted or fabricated.
 
 Record reviewer, review date, case identifier, score and brief evidence. This is a manual qualitative assessment. Do not describe it as an automated metric.
+
+
+## Groundedness review status
+
+Not performed. It needs ten real answers from a live run. Follow `groundedness-rubric.md` after a live run.

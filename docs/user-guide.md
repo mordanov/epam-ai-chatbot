@@ -1,19 +1,60 @@
-# User Guide
+# Weather and news chatbot user guide
 
-## Purpose
+Purpose: This guide explains what the chatbot does and how a user works with it.
 
-Weather & News AI Chatbot answers questions about weather and current news. It uses an AI assistant and external information tools.
+Prerequisites:
 
-## Open the application
+- You have the address of the application from your administrator.
+- You use a current web browser.
 
-Open `https://agentic-ai-epam-chatbot.miveralta.ru` after the administrator confirms DNS, HTTPS and deployment are active. During local development, use the URL shown by Docker Compose or the README.
+## Overview
 
-## Ask a question
+The chatbot answers questions about the weather and the latest news. It also answers general questions.
+An AI assistant reads your question. It then asks external weather and news providers for data when it needs them.
 
-1. Enter a question in the message field.
-2. Select **Send** or press Enter (Shift+Enter inserts a new line).
-3. Wait for the assistant response.
-4. Open source links to read the original information.
+The planned public address is `https://agentic-ai-epam-chatbot.miveralta.ru`. The administrator confirms when this address is active.
+
+## Main features
+
+- Ask for the weather in a city. The assistant uses live forecast data.
+- Ask for the latest news on a topic. The assistant uses live news headlines.
+- Ask for weather and news in one message.
+- Ask a general question. The assistant answers without live data.
+- Open links to the sources of weather and news answers.
+- Keep several conversations and open an earlier one.
+
+## Getting started
+
+Prerequisites:
+
+- The administrator started the application.
+
+1. Open the address in your browser.
+2. Read the empty chat screen.
+3. Type a question in the message field.
+4. Select **Send** or press Enter.
+
+The application has no user accounts and no sign-in.
+
+## Installation or account setup
+
+The application needs no installation on your device. You use it in a browser.
+
+Ask the administrator for the address. The administrator sets up the server. See the [deployment and administration guide](deployment-administration-guide.md).
+
+## User workflows
+
+### Ask a question
+
+Prerequisites:
+
+- The chat screen is open.
+
+1. Type your question in the message field.
+2. Press Shift and Enter to add a new line.
+3. Select **Send** or press Enter.
+4. Wait for the answer. The assistant can need several seconds when it reads live data.
+5. Open the source links under the answer to read the original information.
 
 Example questions:
 
@@ -23,16 +64,77 @@ Example questions:
 - Give me the weather in Malaga and the latest news about AI.
 - Explain what MCP is.
 
-## Conversations
+### Start a new conversation
 
-Use the conversation list to open an earlier conversation. Select **New chat** to start a separate conversation. Select the delete action to remove a conversation and its messages.
+Prerequisites:
 
-## Sources and limitations
+- The chat screen is open.
 
-Weather and news depend on external providers. A provider can be unavailable or return no results. The assistant must say when it cannot retrieve live information. It must not invent a forecast, article, date or URL. News publication dates can differ from retrieval dates.
+1. Select **New chat**.
+2. Type your first question.
 
-The assistant is not a substitute for official weather warnings or emergency information. Check the relevant official source for safety-critical decisions.
+The first message becomes the title of the conversation.
 
-## Privacy
+### Open or delete an earlier conversation
 
-The MVP does not provide user accounts. Do not enter passwords, payment information or other sensitive personal data. Messages are stored in the application's PostgreSQL database. The application sends prompts and relevant conversation context to the configured OpenAI API and sends tool requests to the configured MCP providers.
+Prerequisites:
+
+- You have at least one earlier conversation.
+
+1. Find the conversation in the list.
+2. Select it to read the messages.
+3. To remove it, select the delete action.
+
+WARNING: Delete removes the conversation and all of its messages. You cannot undo this action.
+
+## Commands and interface elements
+
+| Element | What it does |
+|---|---|
+| Message field | Holds your question. Shift and Enter add a new line. |
+| **Send** | Sends the question to the assistant. |
+| **New chat** | Starts a separate conversation. |
+| Conversation list | Shows earlier conversations. Select one to open it. |
+| Delete action | Removes one conversation and its messages. |
+| Source links | Open the original weather or news page in a new tab. |
+
+## Settings
+
+The application has no user settings. The look follows the light or dark mode of your browser.
+
+## Common errors
+
+| Message or symptom | Cause | What to do |
+|---|---|---|
+| The assistant service is unavailable | The AI service cannot be reached. | Wait a minute and try again. Tell the administrator if it continues. |
+| A data provider is unavailable | The weather or news provider does not answer. | Try again later. The assistant can still answer general questions. |
+| The request took too long | The answer needed more time than the limit. | Ask a shorter or simpler question. |
+| The conversation was not found | Someone deleted it. | Start a new chat. |
+| The message is empty or too long | The text is blank or has more than 4000 characters. | Shorten the text and send it again. |
+| The page does not load | The application is not available. | Tell the administrator. |
+
+## FAQ
+
+**Can I trust the forecast for safety decisions?**
+No. Use the official weather service for warnings and emergencies.
+
+**Why does the assistant say it cannot get live data?**
+A provider can be down or return no result. The assistant must not invent a forecast or an article. It tells you instead.
+
+**Why can a news date differ from today?**
+The provider sets the publication date. It can be earlier than the time of your question.
+
+**Does the application store my data?**
+Yes. It stores your messages and the answers in its database. Do not enter passwords, payment data or other sensitive personal data.
+
+**Where does my question go?**
+The application sends your question and recent messages to the AI service. It also sends tool requests, such as a city name, to the weather and news providers.
+
+**Who do I contact for help?**
+Contact the administrator who gave you the address.
+
+## Topics owned by other documents
+
+- Installation, configuration and operation: see the [deployment and administration guide](deployment-administration-guide.md).
+- Changing the code: see the [contribution guide](contribution-guide.md).
+- Terms: see the [glossary](glossary.md).

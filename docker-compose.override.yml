@@ -1,0 +1,8 @@
+# Development only. Loaded automatically by `docker compose up`. Do not use in production.
+services:
+  frontend:
+    ports:
+      - "127.0.0.1:8080:8080"
+  app:
+    environment:
+      LOG_LEVEL: DEBUG

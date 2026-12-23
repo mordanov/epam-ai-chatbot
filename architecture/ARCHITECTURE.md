@@ -2,7 +2,7 @@
 
 ## 1. Context and principles
 
-The application is a small single-deployable web service. The browser talks only to FastAPI. FastAPI coordinates OpenAI, MCP providers and PostgreSQL. MCP providers are external dependencies, not containers owned by this repository.
+The application is a small single-deployable web service. The browser talks only to FastAPI. FastAPI coordinates OpenAI, MCP providers and PostgreSQL. The weather MCP provider is an external dependency. The news MCP provider is the in-repository `news_mcp` server run as the `news-mcp` Compose service (see ADR-004).
 
 Primary principles:
 - Keep the agent single and explicit.

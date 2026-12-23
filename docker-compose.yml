@@ -1,0 +1,136 @@
+# Local development and standalone mode (D-29). Shared VPS mode: see docs/deployment-administration-guide.md.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app-env: &app-env
+  ENVIRONMENT: ${APP_ENV:-production}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  CORS_ORIGINS: ${CORS_ORIGINS:-[]}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:?set OPENAI_API_KEY in .env}
+  OPENAI_MODEL: ${OPENAI_MODEL:?set OPENAI_MODEL in .env}
+  WEATHER_MCP_URL: ${WEATHER_MCP_URL:-https://open-meteo.caseyjhand.com/mcp}
+  NEWS_MCP_URL: ${NEWS_MCP_URL:-http://news-mcp:8000/mcp}
+  WEATHER_MCP_TOOL_ALLOWLIST: ${WEATHER_MCP_TOOL_ALLOWLIST:-}
+  NEWS_MCP_TOOL_ALLOWLIST: ${NEWS_MCP_TOOL_ALLOWLIST:-}
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: ${POSTGRES_DB:-agentic_ai_chatbot}
+  POSTGRES_USER: ${POSTGRES_USER:-agentic_ai_chatbot}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  AGENT_MAX_ITERATIONS: ${AGENT_MAX_ITERATIONS:-5}
+  AGENT_TIMEOUT_SECONDS: ${AGENT_TIMEOUT_SECONDS:-60}
+  AGENT_CONTEXT_MESSAGES: ${AGENT_CONTEXT_MESSAGES:-20}
+  MCP_TOOL_TIMEOUT_SECONDS: ${MCP_TOOL_TIMEOUT_SECONDS:-20}
+  MCP_TOOL_RESULT_MAX_BYTES: ${MCP_TOOL_RESULT_MAX_BYTES:-50000}
+
+services:
+  app:
+    build: .
+    image: agentic-ai-epam-chatbot:local
+    restart: unless-stopped
+    environment: *app-env
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    logging: *logging
+    networks: [default, backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  migrate:
+    image: agentic-ai-epam-chatbot:local
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment: *app-env
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  news-mcp:
+    image: agentic-ai-epam-chatbot:local
+    command: ["python", "-m", "news_mcp", "--host", "0.0.0.0", "--port", "8000"]
+    restart: unless-stopped
+    expose:
+      - "8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 3).close()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+    image: agentic-ai-epam-chatbot-frontend:local
+    restart: unless-stopped
+    expose:
+      - "8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    logging: *logging
+    depends_on:
+      app:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-agentic_ai_chatbot}
+      POSTGRES_USER: ${POSTGRES_USER:-agentic_ai_chatbot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - db_data:/var/lib/postgresql
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging
+
+networks:
+  backend:
+    internal: true  # the database has no route to or from the internet
+
+volumes:
+  db_data:

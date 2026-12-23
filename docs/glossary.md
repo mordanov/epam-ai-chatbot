@@ -17,3 +17,7 @@
 | Streamable HTTP | MCP transport for communicating with a remote MCP server over HTTP. |
 | DNS | Domain Name System; maps the configured hostname to a network destination. |
 | Reverse proxy | Ingress service that terminates HTTPS and forwards requests to the application. |
+| Allowlist | Comma-separated tool names that the backend may expose to the model for one provider. |
+| Recorded decision | A stored model tool-call choice used by the deterministic evaluation instead of a live model. |
+| News MCP server | The MCP server in `news_mcp/` that reads public RSS feeds. |
+| Namespaced tool | A tool name with a provider prefix, such as `weather__openmeteo_get_forecast`. |
