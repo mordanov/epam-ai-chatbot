@@ -4,7 +4,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.errors import AppError, ErrorCode
 from app.repositories.chat import ChatRepository
-from app.schemas.chat import ConversationDetail, ConversationOut, MessageOut, Source
+from app.schemas.chat import (
+    ConversationDetail,
+    ConversationOut,
+    MessageOut,
+    Source,
+    ToolCallOut,
+)
 
 DEFAULT_TITLE = "New conversation"
 
@@ -36,6 +42,16 @@ class ConversationService:
                     role=m.role,
                     content=m.content,
                     sources=[Source(**s) for s in m.meta.get("sources", [])],
+                    tool_calls=[
+                        ToolCallOut(
+                            server=t.server_name,
+                            tool=t.tool_name,
+                            status=t.status,
+                            duration_ms=t.duration_ms,
+                            result=t.result,
+                        )
+                        for t in m.tool_calls
+                    ],
                     created_at=m.created_at,
                 )
                 for m in messages

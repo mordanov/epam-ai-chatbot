@@ -72,6 +72,14 @@ jobs:
         run: uv run pytest -m unit
       - name: Integration tests
         run: uv run pytest -m integration
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tests/frontend/package-lock.json
+      - name: Frontend render tests
+        working-directory: tests/frontend
+        run: npm ci && npm test
 
   build:
     # Two images: the backend (also runs migrate and news-mcp) and the static frontend.

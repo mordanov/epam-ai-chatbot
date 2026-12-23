@@ -5,6 +5,7 @@ from app.db import get_session
 from app.mcp.manager import McpManager
 from app.services.chat import ChatService
 from app.services.conversations import ConversationService
+from app.services.evaluation_runs import EvaluationRunService
 from app.services.evaluations import EvaluationQueryService
 
 
@@ -24,3 +25,8 @@ def get_conversation_service(session: AsyncSession = Depends(get_session)) -> Co
 
 def get_evaluation_service(session: AsyncSession = Depends(get_session)) -> EvaluationQueryService:
     return EvaluationQueryService(session)
+
+
+def get_evaluation_run_service(request: Request) -> EvaluationRunService:
+    service: EvaluationRunService = request.app.state.evaluation_runs
+    return service

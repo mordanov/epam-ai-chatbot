@@ -18,6 +18,10 @@
 
 | D-014 | Evaluation mode | Accepted | The default run uses hand-authored recorded decisions. It validates the harness, not a live model. Live mode needs `--live`. |
 | D-015 | Deployment mode | Accepted | Shared VPS mode (web-folders). One workflow builds two images and deploys four services with the platform script. The shared `recipes-db` replaces the local `postgres` service. See `deploy/web-folders/`. Applied to the local `web-folders` working tree only (uncommitted, not deployed). |
+| D-016 | UI redesign | Accepted | Same vanilla stack. Weather and news render as cards from tool results that the API now returns (`tool_calls[].result`, `duration_ms`). Greeting follows local time. Evaluation view is read from the stored runs; no UI data is hardcoded. Not deployed. |
+| D-017 | Agent prompt `2026-12-23.2` | Accepted | The model gives a short summary and no URL lists because the UI shows the cards. Changes answer text, not tool selection. |
+| D-018 | Public deterministic run endpoint | Accepted | `POST /api/v1/evaluations/run` has no auth. Risk limited by a lock, a 60-second cooldown and fixtures only (no cost). Add auth before exposing live runs. |
+| D-019 | Groundedness file | Accepted | Manual scores live in `evaluation/groundedness-reviews.json`. No file means the UI says so. |
 
 ## Open decisions
 

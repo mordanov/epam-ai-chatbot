@@ -59,6 +59,21 @@ Select at least ten representative answers. Compare each factual claim with the 
 Record reviewer, review date, case identifier, score and brief evidence. This is a manual qualitative assessment. Do not describe it as an automated metric.
 
 
+## Groundedness review file
+
+The dashboard reads `evaluation/groundedness-reviews.json` (setting `EVALUATION_GROUNDEDNESS_FILE`). Format:
+
+```json
+{"rubric_version": "1", "reviewer": "name", "review_date": "YYYY-MM-DD",
+ "reviews": [{"case_id": "W01", "score": 1, "explanation": "optional"}]}
+```
+
+Scores must be 0 or 1. A missing or invalid file shows "No groundedness review recorded yet". The dashboard never invents a result.
+
+## Dashboard and Run evaluation
+
+`GET /api/v1/evaluations`, `GET /api/v1/evaluations/groundedness` and `POST /api/v1/evaluations/run` back the dashboard. The run action is deterministic only (recorded fixtures, no OpenAI or provider calls). One run at a time. A 60-second cooldown (`EVALUATION_RUN_COOLDOWN_SECONDS`) returns `409 EVALUATION_BUSY`. The endpoint has no authentication. Live runs stay CLI-only (`--live`).
+
 ## Groundedness review status
 
 Not performed. It needs ten real answers from a live run. Follow `groundedness-rubric.md` after a live run.

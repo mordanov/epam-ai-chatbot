@@ -1,0 +1,8 @@
+{
+  "name": "epam-chatbot-frontend-tests",
+  "private": true,
+  "type": "module",
+  "description": "Test-only tooling. The frontend itself has no build step and no dependencies.",
+  "scripts": { "test": "node --test" },
+  "devDependencies": { "jsdom": "26.1.0" }
+}

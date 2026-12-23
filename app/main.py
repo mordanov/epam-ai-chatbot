@@ -17,6 +17,7 @@ from app.errors import register_error_handlers
 from app.logging import configure_logging, get_logger, request_id_var
 from app.mcp.manager import McpManager
 from app.services.chat import ChatService
+from app.services.evaluation_runs import EvaluationRunService
 
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
 log = get_logger(__name__)
@@ -38,6 +39,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         timeout_seconds=settings.agent_timeout_seconds,
     )
     app.state.mcp = manager
+    app.state.evaluation_runs = EvaluationRunService(get_sessionmaker(), settings)
     app.state.chat_service = ChatService(
         get_sessionmaker(), orchestrator, settings.agent_context_messages
     )

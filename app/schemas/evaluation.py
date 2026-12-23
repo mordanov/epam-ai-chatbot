@@ -11,6 +11,7 @@ class EvaluationRunOut(BaseModel):
     model_name: str
     prompt_version: str
     status: str
+    mode: str  # "deterministic" (recorded fixtures) or "live"
     total_cases: int
     passed_cases: int
     tool_selection_accuracy: float | None
@@ -30,3 +31,23 @@ class EvaluationResultOut(BaseModel):
 
 class EvaluationRunDetail(EvaluationRunOut):
     results: list[EvaluationResultOut]
+
+
+class GroundednessReviewOut(BaseModel):
+    case_id: str
+    score: int
+    explanation: str | None = None
+
+
+class GroundednessOut(BaseModel):
+    """Manual review summary (rubric v1). `available` is false until a review file exists."""
+
+    available: bool
+    rubric_version: str | None = None
+    reviewer: str | None = None
+    review_date: str | None = None
+    reviewed: int = 0
+    passed: int = 0
+    failed: int = 0
+    rate: float | None = None
+    reviews: list[GroundednessReviewOut] = []

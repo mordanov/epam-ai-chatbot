@@ -265,6 +265,8 @@ The IDs above are examples. The `tool` field MUST contain the actual discovered 
 ### Evaluation endpoints
 
 - `GET /api/v1/evaluations` — list recent evaluation runs.
+- `GET /api/v1/evaluations/groundedness` — manual groundedness review summary from the review file; `available=false` when no file exists.
+- `POST /api/v1/evaluations/run` — start one deterministic run (fixtures only); `409 EVALUATION_BUSY` during a run or the cooldown.
 - `GET /api/v1/evaluations/{run_id}` — report aggregate and per-case results.
 
 Evaluation execution is a CLI operation, not a public API endpoint in the MVP.

@@ -82,7 +82,13 @@ class ChatService:
                 created_at=assistant.created_at,
             ),
             tool_calls=[
-                ToolCallOut(server=c.server, tool=c.tool, status=c.status)
+                ToolCallOut(
+                    server=c.server,
+                    tool=c.tool,
+                    status=c.status,
+                    duration_ms=c.duration_ms,
+                    result=c.result,
+                )
                 for c in result.tool_calls
             ],
         )

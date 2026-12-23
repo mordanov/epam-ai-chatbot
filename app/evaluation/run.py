@@ -7,15 +7,10 @@ from pathlib import Path
 
 from app.agent.llm import OpenAIResponsesClient
 from app.agent.orchestrator import Orchestrator
-from app.config import Settings, get_settings
+from app.config import get_settings
 from app.db import dispose, get_sessionmaker
-from app.evaluation.dataset import CaseFile, DatasetFile, load_dataset
-from app.evaluation.recorded import (
-    FixtureExecutor,
-    FixtureRegistry,
-    RecordedLLM,
-    load_fixtures,
-)
+from app.evaluation.dataset import CaseFile, load_dataset
+from app.evaluation.factory import deterministic_factory
 from app.evaluation.runner import OrchestratorFactory, RunReport, run_evaluation
 from app.logging import configure_logging
 from app.mcp.manager import McpManager
@@ -55,28 +50,6 @@ def format_report(report: RunReport) -> str:
     return "\n".join(lines)
 
 
-def _deterministic_factory(
-    dataset: DatasetFile, fixtures_path: Path, discovery_path: Path, s: Settings
-) -> OrchestratorFactory:
-    fixtures = load_fixtures(fixtures_path)
-    missing = [c.id for c in dataset.cases if c.id not in fixtures.decisions]
-    if missing:
-        raise SystemExit(f"No recorded decision for cases: {', '.join(missing)}")
-    registry = FixtureRegistry(discovery_path)
-    executor = FixtureExecutor(fixtures.tool_results)
-
-    def factory(case: CaseFile) -> Orchestrator:
-        return Orchestrator(
-            RecordedLLM(fixtures.decisions[case.id]),
-            registry,
-            executor,
-            max_iterations=s.agent_max_iterations,
-            timeout_seconds=s.agent_timeout_seconds,
-        )
-
-    return factory
-
-
 async def amain(args: argparse.Namespace) -> int:
     settings = get_settings()
     configure_logging("WARNING")
@@ -105,7 +78,7 @@ async def amain(args: argparse.Namespace) -> int:
             mode, model = "live", settings.openai_model
         else:
             print(DETERMINISTIC_NOTE, file=sys.stderr)
-            factory = _deterministic_factory(
+            factory = deterministic_factory(
                 dataset, Path(args.fixtures), Path(args.discovery), settings
             )
             mode, model = "deterministic", "recorded-fixtures"
@@ -123,8 +96,8 @@ async def amain(args: argparse.Namespace) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Tool Selection Accuracy evaluation")
     parser.add_argument("--dataset", help="dataset JSON (default: EVALUATION_DATASET)")
-    parser.add_argument("--fixtures", default="evaluation/fixtures/baseline-v1-decisions.json")
-    parser.add_argument("--discovery", default="evaluation/fixtures/tool-discovery.json")
+    parser.add_argument("--fixtures", default=get_settings().evaluation_fixtures)
+    parser.add_argument("--discovery", default=get_settings().evaluation_discovery)
     parser.add_argument(
         "--live", action="store_true", help="call OpenAI and real MCP (costs money)"
     )

@@ -20,7 +20,10 @@ The planned public address is `https://agentic-ai-epam-chatbot.miveralta.ru`. Th
 - Ask for the latest news on a topic. The assistant uses live news headlines.
 - Ask for weather and news in one message.
 - Ask a general question. The assistant answers without live data.
-- Open links to the sources of weather and news answers.
+- See weather as a card with current values, an hourly strip and a daily forecast. Only values that the provider returned are shown.
+- See news as cards with the headline, publisher, date and a **Read article** link.
+- Open **Agent activity** under an answer to see which tools ran, their status and duration.
+- Open **Evaluation** in the header to see Tool Selection Accuracy and the groundedness status.
 - Keep several conversations and open an earlier one.
 
 ## Getting started
@@ -91,11 +94,14 @@ WARNING: Delete removes the conversation and all of its messages. You cannot und
 
 | Element | What it does |
 |---|---|
-| Message field | Holds your question. Shift and Enter add a new line. |
+| Message field | Holds your question. Enter sends it. Shift and Enter add a new line. |
 | **Send** | Sends the question to the assistant. |
 | **New chat** | Starts a separate conversation. |
 | Conversation list | Shows earlier conversations. Select one to open it. |
 | Delete action | Removes one conversation and its messages. |
+| Agent activity | Collapsed list of tool calls for one answer: tool, server, status and duration. |
+| Evaluation snapshot | Shows the latest evaluation run. It is not a score for the answer above it. |
+| **Evaluation** (header) | Opens the dashboard. **Run evaluation** starts a deterministic run on recorded fixtures. A new run is blocked for 60 seconds after the last one. |
 | Source links | Open the original weather or news page in a new tab. |
 
 ## Settings

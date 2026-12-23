@@ -1,0 +1,19 @@
+{
+ "results": [
+  {
+   "id": 2514256,
+   "name": "Málaga",
+   "latitude": 36.72016,
+   "longitude": -4.42034,
+   "elevation": 22,
+   "timezone": "Europe/Madrid",
+   "country": "Spain",
+   "country_code": "ES",
+   "admin1": "Andalusia",
+   "admin2": "Malaga",
+   "population": 592346,
+   "feature_code": "PPLA2"
+  }
+ ],
+ "count": 1
+}

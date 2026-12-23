@@ -3,28 +3,44 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Weather &amp; News Chatbot</title>
+    <meta name="description" content="AI-powered weather and news assistant" />
+    <title>Weather &amp; News Assistant</title>
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="app-header">
+      <button id="menu" type="button" class="icon-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Conversations">☰</button>
+      <div class="brand">
+        <h1>Weather &amp; News Assistant</h1>
+        <p>AI-powered weather and news assistant</p>
+      </div>
+      <nav class="nav" aria-label="Main">
+        <a href="#/" data-nav="chat">Chat</a>
+        <a href="#/evaluation" data-nav="evaluation">Evaluation</a>
+      </nav>
+      <p id="app-status" class="app-status" role="status" data-kind="ok">Checking…</p>
+    </header>
     <div class="layout">
-      <aside class="sidebar" aria-label="Conversations">
+      <aside id="sidebar" class="sidebar" aria-label="Conversations">
         <button id="new-chat" type="button" class="primary">+ New chat</button>
         <ul id="conversation-list" class="conversation-list"></ul>
       </aside>
-      <main class="chat">
-        <header class="chat-header">
-          <h1>Weather &amp; News</h1>
-          <p>Ask about the weather, the latest news, or anything else.</p>
-        </header>
-        <div id="error" class="error" role="alert" hidden></div>
-        <section id="messages" class="messages" aria-live="polite"></section>
-        <form id="composer" class="composer" autocomplete="off">
-          <label for="input" class="visually-hidden">Message</label>
-          <textarea id="input" rows="2" maxlength="4000" required
-            placeholder="What is the weather in Malaga?"></textarea>
-          <button id="send" type="submit" class="primary">Send</button>
-        </form>
+      <main id="main" class="main">
+        <section id="view-chat" class="chat" aria-label="Chat">
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <form id="composer" class="composer" autocomplete="off">
+            <div class="composer-box">
+              <label for="input" class="visually-hidden">Message</label>
+              <textarea id="input" rows="1" maxlength="4000" required placeholder="Ask about the weather or the latest news"></textarea>
+              <button id="send" type="submit" class="primary" aria-label="Send message">Send</button>
+            </div>
+            <p class="disclaimer">AI-generated responses may contain inaccuracies.</p>
+          </form>
+        </section>
+        <section id="view-evaluation" class="evaluation" aria-label="Evaluation" hidden>
+          <div id="evaluation-root"></div>
+        </section>
       </main>
     </div>
     <script type="module" src="js/app.js"></script>

@@ -16,3 +16,4 @@ __pycache__/
 htmlcov/
 .DS_Store
 .claude/skills/
+node_modules/

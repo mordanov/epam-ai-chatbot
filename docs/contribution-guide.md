@@ -115,6 +115,7 @@ Use Conventional Commits: `<type>(<scope>): <summary>`. Types: `feat`, `fix`, `d
 - Database tests use real PostgreSQL. The database name must end with `_test`.
 - Do not use SQLite in place of PostgreSQL.
 - Unit tests never call the real OpenAI API.
+- Frontend render tests: `cd tests/frontend && npm ci && npm test`. They use jsdom and real provider payloads in `tests/frontend/fixtures/`. Node 20 runs them in CI. The tests are not part of the frontend image.
 - Run the deterministic evaluation: `uv run python -m app.evaluation.run`. It checks the harness against recorded decisions.
 - The live evaluation uses the `--live` flag. It calls OpenAI and the providers and costs money. Run it only with approval.
 

@@ -4,6 +4,7 @@ from typing import Any
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.models import Conversation, Message, ToolCall
 
@@ -90,6 +91,7 @@ class ChatRepository:
         stmt = (
             select(Message)
             .where(Message.conversation_id == conversation_id)
+            .options(selectinload(Message.tool_calls))
             .order_by(Message.created_at, Message.id)
         )
         return list((await self._s.scalars(stmt)).all())

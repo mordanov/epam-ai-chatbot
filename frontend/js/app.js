@@ -1,36 +1,36 @@
-import { api } from "./api.js";
-import { clearEmpty, renderConversation, renderMessage, showEmpty, showLoading } from "./chat.js";
+import { api, readiness } from "./api.js";
+import { clearEmpty, renderAssistant, renderConversation, renderError, renderUser, showEmpty, showLoading } from "./chat.js";
 import { refreshList } from "./conversations.js";
+import { loadSummary, mountEvaluation } from "./evaluation.js";
 
 const form = document.getElementById("composer");
 const input = document.getElementById("input");
 const sendButton = document.getElementById("send");
-const errorEl = document.getElementById("error");
+const statusEl = document.getElementById("app-status");
+const sidebar = document.getElementById("sidebar");
+const menuButton = document.getElementById("menu");
 
 let conversationId = null;
 let busy = false;
 
-function showError(message) {
-  errorEl.textContent = message || "";
-  errorEl.hidden = !message;
-}
-
 async function reloadList() {
   try {
     await refreshList(conversationId, openConversation, removeConversation);
-  } catch (err) {
-    showError(err.message);
+  } catch {
+    /* the list is optional; chat keeps working */
   }
 }
 
 async function openConversation(id) {
-  showError("");
+  location.hash = "#/";
   try {
     renderConversation(await api.getConversation(id));
     conversationId = id;
   } catch (err) {
-    showError(err.message);
+    renderError(err.message);
   }
+  sidebar.classList.remove("open");
+  menuButton.setAttribute("aria-expanded", "false");
   await reloadList();
 }
 
@@ -38,7 +38,7 @@ async function removeConversation(id) {
   try {
     await api.deleteConversation(id);
   } catch (err) {
-    showError(err.message);
+    renderError(err.message);
     return;
   }
   if (id === conversationId) startNewChat();
@@ -47,32 +47,34 @@ async function removeConversation(id) {
 
 function startNewChat() {
   conversationId = null;
-  showError("");
-  showEmpty();
+  showEmpty(send);
+  location.hash = "#/";
   input.focus();
 }
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const text = input.value.trim();
+function autosize() {
+  input.style.height = "auto";
+  input.style.height = `${Math.min(input.scrollHeight, 160)}px`;
+}
+
+async function send(text, { echo = true } = {}) {
   if (!text || busy) return; // no duplicate submissions while a request is in flight
   busy = true;
   sendButton.disabled = true;
   input.disabled = true;
-  showError("");
   clearEmpty();
-  renderMessage("user", text);
+  if (echo) renderUser(text);
   input.value = "";
+  autosize();
   const loading = showLoading();
   try {
     const reply = await api.chat(conversationId, text);
     conversationId = reply.conversation_id;
     loading.remove();
-    renderMessage("assistant", reply.message.content, reply.message.sources, reply.tool_calls);
+    renderAssistant(reply.message, reply.tool_calls);
   } catch (err) {
     loading.remove();
-    showError(err.message);
-    input.value = text;
+    renderError(err.message, () => send(text, { echo: false }));
   } finally {
     busy = false;
     sendButton.disabled = false;
@@ -80,15 +82,54 @@ form.addEventListener("submit", async (event) => {
     input.focus();
     await reloadList();
   }
-});
+}
 
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  send(input.value.trim());
+});
 input.addEventListener("keydown", (event) => {
-  if (event.key === "Enter" && !event.shiftKey) {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
     event.preventDefault();
     form.requestSubmit();
   }
 });
-
+input.addEventListener("input", autosize);
 document.getElementById("new-chat").addEventListener("click", startNewChat);
-showEmpty();
+menuButton.addEventListener("click", () => {
+  const open = sidebar.classList.toggle("open");
+  menuButton.setAttribute("aria-expanded", String(open));
+});
+
+// Views: #/ is the chat, #/evaluation the dashboard.
+function route() {
+  const evaluation = location.hash.startsWith("#/evaluation");
+  document.getElementById("view-chat").hidden = evaluation;
+  document.getElementById("view-evaluation").hidden = !evaluation;
+  for (const link of document.querySelectorAll("[data-nav]")) {
+    const active = (link.dataset.nav === "evaluation") === evaluation;
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (evaluation) mountEvaluation(document.getElementById("evaluation-root"));
+}
+window.addEventListener("hashchange", route);
+
+async function checkStatus() {
+  const state = await readiness();
+  const down = Object.entries(state.providers).filter(([, v]) => v !== "available").map(([k]) => k);
+  let text = "Online";
+  let kind = "ok";
+  if (!state.reachable) [text, kind] = ["Offline", "bad"];
+  else if (!state.ok) [text, kind] = ["Database unavailable", "bad"];
+  else if (down.length) [text, kind] = [`Online · ${down.join(", ")} data unavailable`, "warn"];
+  statusEl.textContent = text;
+  statusEl.dataset.kind = kind;
+}
+
+showEmpty(send);
+route();
 reloadList();
+checkStatus();
+setInterval(checkStatus, 30000);
+loadSummary();

@@ -46,4 +46,19 @@ export const api = {
   listConversations: () => request("GET", "/conversations"),
   getConversation: (id) => request("GET", `/conversations/${id}`),
   deleteConversation: (id) => request("DELETE", `/conversations/${id}`),
+  listEvaluations: () => request("GET", "/evaluations"),
+  getEvaluation: (id) => request("GET", `/evaluations/${id}`),
+  runEvaluation: () => request("POST", "/evaluations/run"),
+  groundedness: () => request("GET", "/evaluations/groundedness"),
 };
+
+// Readiness is outside /api/v1 and is allowed to return 503, so it bypasses `request`.
+export async function readiness() {
+  try {
+    const response = await fetch("/health/ready", { headers: { Accept: "application/json" } });
+    const body = await response.json().catch(() => ({}));
+    return { reachable: true, ok: response.ok, providers: body.providers ?? {} };
+  } catch {
+    return { reachable: false, ok: false, providers: {} };
+  }
+}

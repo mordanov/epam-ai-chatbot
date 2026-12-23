@@ -51,6 +51,10 @@ class Settings(BaseSettings):
 
     # Evaluation
     evaluation_dataset: str = "evaluation/datasets/baseline-v1.json"
+    evaluation_fixtures: str = "evaluation/fixtures/baseline-v1-decisions.json"
+    evaluation_discovery: str = "evaluation/fixtures/tool-discovery.json"
+    evaluation_groundedness_file: str = "evaluation/groundedness-reviews.json"
+    evaluation_run_cooldown_seconds: float = Field(default=60.0, ge=0)
 
     @field_validator("weather_mcp_url", "news_mcp_url", mode="before")
     @classmethod

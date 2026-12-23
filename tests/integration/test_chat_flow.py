@@ -49,7 +49,13 @@ async def test_chat_persists_everything_and_returns_sources(
             {"kind": "news", "name": "Story", "url": "https://example.com/story"}
         ]
         assert body["tool_calls"] == [
-            {"server": "news", "tool": "search_news", "status": "success"}
+            {
+                "server": "news",
+                "tool": "search_news",
+                "status": "success",
+                "duration_ms": 11,
+                "result": NEWS_RESULT,
+            }
         ]
         conversation_id = body["conversation_id"]
 
@@ -57,6 +63,9 @@ async def test_chat_persists_everything_and_returns_sources(
         assert [m["role"] for m in detail["messages"]] == ["user", "assistant"]
         assert detail["title"] == "Latest news about OpenAI"
         assert detail["messages"][1]["sources"][0]["url"] == "https://example.com/story"
+        # Reopening a conversation returns the same tool results the live answer had.
+        assert detail["messages"][1]["tool_calls"] == body["tool_calls"]
+        assert detail["messages"][0]["tool_calls"] == []
 
     async with db() as session:
         call_row = (await session.scalars(select(ToolCall))).one()

@@ -21,3 +21,7 @@
 | Recorded decision | A stored model tool-call choice used by the deterministic evaluation instead of a live model. |
 | News MCP server | The MCP server in `news_mcp/` that reads public RSS feeds. |
 | Namespaced tool | A tool name with a provider prefix, such as `weather__openmeteo_get_forecast`. |
+
+**Agent activity** — Collapsed section under an answer that lists the real tool calls of that turn.
+
+**Evaluation snapshot** — Footer under an answer that shows the latest evaluation run. It is not a score for that answer.

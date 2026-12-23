@@ -84,6 +84,9 @@ The file `.env.example` lists each variable with a comment. The application read
 | `MCP_TOOL_RESULT_MAX_BYTES` | Size limit for one tool result. |
 | `MCP_CONNECT_TIMEOUT_SECONDS`, `MCP_RECONNECT_SECONDS` | Provider connection timing. |
 | `EVALUATION_DATASET` | Path of the evaluation dataset file. |
+| `EVALUATION_FIXTURES`, `EVALUATION_DISCOVERY` | Recorded decisions and tool discovery used by the dashboard **Run evaluation** action. |
+| `EVALUATION_GROUNDEDNESS_FILE` | Manual groundedness review JSON. Optional. |
+| `EVALUATION_RUN_COOLDOWN_SECONDS` | Minimum gap between dashboard runs. Default 60. |
 
 ## Secrets management
 

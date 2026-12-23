@@ -1,5 +1,6 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -25,6 +26,15 @@ class Source(BaseModel):
     url: str
 
 
+class ToolCallOut(BaseModel):
+    server: str
+    tool: str
+    status: str
+    duration_ms: int | None = None
+    # Bounded, normalized provider output; the UI renders weather and news cards from it.
+    result: Any = None
+
+
 class MessageOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -32,13 +42,8 @@ class MessageOut(BaseModel):
     role: str
     content: str
     sources: list[Source] = []
+    tool_calls: list[ToolCallOut] = []
     created_at: datetime | None = None
-
-
-class ToolCallOut(BaseModel):
-    server: str
-    tool: str
-    status: str
 
 
 class ChatResponse(BaseModel):

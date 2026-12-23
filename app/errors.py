@@ -25,6 +25,7 @@ class ErrorCode(StrEnum):
     AGENT_ITERATION_LIMIT = "AGENT_ITERATION_LIMIT"
     REQUEST_TIMEOUT = "REQUEST_TIMEOUT"
     NOT_FOUND = "NOT_FOUND"
+    EVALUATION_BUSY = "EVALUATION_BUSY"
     INTERNAL_ERROR = "INTERNAL_ERROR"
 
 
@@ -37,6 +38,7 @@ _MESSAGES: dict[ErrorCode, str] = {
     ErrorCode.AGENT_ITERATION_LIMIT: "The assistant could not finish within its step limit.",
     ErrorCode.REQUEST_TIMEOUT: "The request took too long and was stopped.",
     ErrorCode.NOT_FOUND: "The resource was not found.",
+    ErrorCode.EVALUATION_BUSY: "An evaluation is already running or has just finished.",
     ErrorCode.INTERNAL_ERROR: "An internal error occurred.",
 }
 
@@ -49,6 +51,7 @@ _STATUS: dict[ErrorCode, int] = {
     ErrorCode.AGENT_ITERATION_LIMIT: 504,
     ErrorCode.REQUEST_TIMEOUT: 504,
     ErrorCode.NOT_FOUND: 404,
+    ErrorCode.EVALUATION_BUSY: 409,
     ErrorCode.INTERNAL_ERROR: 500,
 }
 

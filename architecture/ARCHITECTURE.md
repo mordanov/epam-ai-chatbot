@@ -33,6 +33,8 @@ flowchart TD
 
 ## 3. Runtime request flow
 
+> UI: `frontend/js` renders weather and news cards from `tool_calls[].result`; the agent-activity and evaluation views read the same API. Evaluation runs started from the UI use `EvaluationRunService` (lock + cooldown, fixtures only).
+
 1. Browser sends `POST /api/v1/chat` with message and optional conversation ID.
 2. API validates input and generates request ID.
 3. Conversation service creates or loads conversation and recent context.
