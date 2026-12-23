@@ -1,0 +1,28 @@
+{
+  "name": "baseline",
+  "version": "1.0",
+  "description": "Synthetic baseline dataset for exact-set tool category selection.",
+  "categories": ["weather", "news"],
+  "cases": [
+    {"id":"W01","category":"weather","question":"What is the current weather in Malaga?","expected_tool_categories":["weather"]},
+    {"id":"W02","category":"weather","question":"Will it rain tomorrow in Madrid?","expected_tool_categories":["weather"]},
+    {"id":"W03","category":"weather","question":"Compare the forecast for Malaga and Seville this weekend.","expected_tool_categories":["weather"]},
+    {"id":"W04","category":"weather","question":"What is the temperature and wind speed in London right now?","expected_tool_categories":["weather"]},
+    {"id":"W05","category":"weather","question":"Give me a three-day forecast for Lisbon.","expected_tool_categories":["weather"]},
+    {"id":"N01","category":"news","question":"What are the latest technology headlines?","expected_tool_categories":["news"]},
+    {"id":"N02","category":"news","question":"Find the latest news about OpenAI.","expected_tool_categories":["news"]},
+    {"id":"N03","category":"news","question":"Give me recent business news from Spain.","expected_tool_categories":["news"]},
+    {"id":"N04","category":"news","question":"What are today's major science news stories?","expected_tool_categories":["news"]},
+    {"id":"N05","category":"news","question":"Search for the latest reports about renewable energy.","expected_tool_categories":["news"]},
+    {"id":"C01","category":"combined","question":"What is the weather in Malaga and what are the latest technology news?","expected_tool_categories":["weather","news"]},
+    {"id":"C02","category":"combined","question":"Check tomorrow's forecast for Paris and find recent news about France.","expected_tool_categories":["weather","news"]},
+    {"id":"C03","category":"combined","question":"Compare the weather in Madrid with the latest sports business headlines.","expected_tool_categories":["weather","news"]},
+    {"id":"C04","category":"combined","question":"Will I need an umbrella in London, and what are the latest climate news?","expected_tool_categories":["weather","news"]},
+    {"id":"C05","category":"combined","question":"Give me the current weather in Lisbon and recent news about artificial intelligence.","expected_tool_categories":["weather","news"]},
+    {"id":"G01","category":"general","question":"Explain what the Model Context Protocol is.","expected_tool_categories":[]},
+    {"id":"G02","category":"general","question":"What is the difference between an API and an MCP server?","expected_tool_categories":[]},
+    {"id":"G03","category":"general","question":"Say hello and explain what you can help me with.","expected_tool_categories":[]},
+    {"id":"G04","category":"general","question":"Explain how a language model uses function calling.","expected_tool_categories":[]},
+    {"id":"G05","category":"general","question":"What does the word orchestration mean in software engineering?","expected_tool_categories":[]}
+  ]
+}
