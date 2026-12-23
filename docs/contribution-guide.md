@@ -55,6 +55,97 @@ Use PostgreSQL 18. The same major version runs in production.
 - The application treats tool output as untrusted data. It never follows instructions found in it.
 - The application returns stable error codes. It never returns exception text to users.
 
+### System components
+
+The browser sends requests to the backend only. The backend calls OpenAI, the MCP providers and PostgreSQL.
+
+```mermaid
+flowchart TD
+  B[Browser: HTML, CSS, JS modules] -->|JSON over HTTPS| N[Nginx]
+  N -->|static files| B
+  N -->|/api and /health| API[FastAPI routers]
+  API --> SVC[Services]
+  SVC --> REPO[Repositories]
+  REPO --> DB[(PostgreSQL)]
+  SVC --> AG[Agent orchestrator]
+  AG -->|Responses API| OA[OpenAI]
+  AG --> REG[Tool registry]
+  REG --> MCP[MCP manager]
+  MCP -->|MCP| W[Open-Meteo MCP]
+  MCP -->|MCP| NW[News MCP]
+```
+
+### Layers
+
+Each layer calls only the layer below it.
+
+| Layer | Folder | Rule |
+|---|---|---|
+| Routers | `app/api/` | Parse the request. Call one service. No business logic. |
+| Services | `app/services/` | Business logic. No web framework import. |
+| Agent | `app/agent/` | One orchestrator. It enforces the iteration limit. |
+| MCP | `app/mcp/` | Connection, discovery and timeouts. No agent logic. |
+| Repositories | `app/repositories/` | All database queries. |
+| Evaluation | `app/evaluation/` | Dataset, metric and runner. |
+
+### Chat request flow
+
+The orchestrator repeats the model call until the model asks for no more tools. The limit is `AGENT_MAX_ITERATIONS`.
+
+```mermaid
+sequenceDiagram
+  participant U as Browser
+  participant A as FastAPI
+  participant S as Chat service
+  participant O as Orchestrator
+  participant L as OpenAI
+  participant M as MCP provider
+  participant D as PostgreSQL
+  U->>A: POST /api/v1/chat
+  A->>S: message
+  S->>O: run turn
+  loop until no tool call
+    O->>L: input and tool schemas
+    L-->>O: text or function call
+    O->>M: validated tool arguments
+    M-->>O: bounded JSON result
+  end
+  O-->>S: text, sources, tool calls
+  S->>D: save messages and tool calls
+  S-->>A: answer with tool results
+  A-->>U: JSON
+  U->>U: draw cards and agent activity
+```
+
+### Evaluation flow
+
+The dashboard reads stored runs. The run action uses recorded fixtures only. It makes no OpenAI call.
+
+```mermaid
+flowchart LR
+  UI[Evaluation view] -->|POST /evaluations/run| R[Run service]
+  R -->|one run at a time, 60 s cooldown| RUN[Evaluation runner]
+  RUN --> FX[Recorded fixtures and mocked tools]
+  RUN --> DB[(PostgreSQL)]
+  UI -->|GET /evaluations| DB
+  UI -->|GET /evaluations/groundedness| G[Review file]
+```
+
+### Deployment view
+
+The shared Nginx routes `/api/` and `/health/` to the backend. It routes all other paths to the frontend container. The migration job runs once before the backend starts.
+
+```mermaid
+flowchart LR
+  I[Internet] --> X[Shared Nginx]
+  X -->|/| FE[Frontend container]
+  X -->|/api, /health| BE[Backend container]
+  BE --> PG[(Shared PostgreSQL)]
+  BE --> NM[News MCP container]
+  BE -->|HTTPS| EXT[OpenAI and Open-Meteo]
+  MG[Migrate job] -->|once| PG
+```
+
 See `architecture/ARCHITECTURE.md` for the full design.
 
 ## Coding conventions
