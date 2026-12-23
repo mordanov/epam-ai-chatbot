@@ -10,7 +10,9 @@ export class ApiError extends Error {
 }
 
 function requestId() {
-  return crypto.randomUUID().replaceAll("-", "");
+  // randomUUID needs a secure context and a recent browser; getRandomValues does not.
+  if (crypto.randomUUID) return crypto.randomUUID().replaceAll("-", "");
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 async function request(method, path, body) {
