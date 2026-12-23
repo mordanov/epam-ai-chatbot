@@ -1,6 +1,7 @@
 import { api, readiness } from "./api.js";
 import { clearEmpty, renderAssistant, renderConversation, renderError, renderUser, showEmpty, showLoading } from "./chat.js";
 import { refreshList } from "./conversations.js";
+import { getLang, initLang, onLangChange, setLang, t } from "./i18n.js";
 import { loadSummary, mountEvaluation } from "./evaluation.js";
 
 const form = document.getElementById("composer");
@@ -9,6 +10,11 @@ const sendButton = document.getElementById("send");
 const statusEl = document.getElementById("app-status");
 const sidebar = document.getElementById("sidebar");
 const menuButton = document.getElementById("menu");
+
+initLang();
+const langSelect = document.getElementById("lang");
+langSelect.value = getLang();
+langSelect.addEventListener("change", () => setLang(langSelect.value));
 
 let conversationId = null;
 let busy = false;
@@ -115,17 +121,40 @@ function route() {
 }
 window.addEventListener("hashchange", route);
 
-async function checkStatus() {
-  const state = await readiness();
+let lastStatus = null;
+
+function paintStatus() {
+  if (!lastStatus) return;
+  const state = lastStatus;
   const down = Object.entries(state.providers).filter(([, v]) => v !== "available").map(([k]) => k);
-  let text = "Online";
+  let text = t("status.online");
   let kind = "ok";
-  if (!state.reachable) [text, kind] = ["Offline", "bad"];
-  else if (!state.ok) [text, kind] = ["Database unavailable", "bad"];
-  else if (down.length) [text, kind] = [`Online · ${down.join(", ")} data unavailable`, "warn"];
+  if (!state.reachable) [text, kind] = [t("status.offline"), "bad"];
+  else if (!state.ok) [text, kind] = [t("status.dbDown"), "bad"];
+  else if (down.length) [text, kind] = [t("status.partial", { list: down.join(", ") }), "warn"];
   statusEl.textContent = text;
   statusEl.dataset.kind = kind;
 }
+
+async function checkStatus() {
+  lastStatus = await readiness();
+  paintStatus();
+}
+
+// Switching language redraws the interface. Stored answers are not translated or changed:
+// only new answers use the new language.
+onLangChange(async () => {
+  paintStatus();
+  route();
+  reloadList();
+  if (busy) return; // the pending reply is drawn in the new language when it arrives
+  if (!conversationId) return showEmpty(send);
+  try {
+    renderConversation(await api.getConversation(conversationId));
+  } catch {
+    /* keep what is on screen */
+  }
+});
 
 showEmpty(send);
 route();

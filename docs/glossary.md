@@ -22,6 +22,8 @@
 | News MCP server | The MCP server in `news_mcp/` that reads public RSS feeds. |
 | Namespaced tool | A tool name with a provider prefix, such as `weather__openmeteo_get_forecast`. |
 
+**Interface language** — The language that the user selects in the header. It applies to interface text and to new assistant answers.
+
 **Agent activity** — Collapsed section under an answer that lists the real tool calls of that turn.
 
 **Evaluation snapshot** — Footer under an answer that shows the latest evaluation run. It is not a score for that answer.

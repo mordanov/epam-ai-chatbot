@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -10,6 +10,8 @@ MAX_MESSAGE_CHARS = 4000
 class ChatRequest(BaseModel):
     conversation_id: uuid.UUID | None = None
     message: str = Field(max_length=MAX_MESSAGE_CHARS)
+    # Interface language: the reply is written in it. Omitted means "follow the user's message".
+    language: Literal["en", "ru", "es"] | None = None
 
     @field_validator("message")
     @classmethod

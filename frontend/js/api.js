@@ -1,4 +1,6 @@
 // Fetch wrapper: JSON in/out, a request id per call, and normalized errors.
+import { getLang, hasKey, t } from "./i18n.js";
+
 const BASE = "/api/v1";
 
 export class ApiError extends Error {
@@ -24,7 +26,7 @@ async function request(method, path, body) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError("NETWORK_ERROR", "Cannot reach the server.", 0);
+    throw new ApiError("NETWORK_ERROR", t("error.NETWORK_ERROR"), 0);
   }
   if (response.status === 204) return null;
   let data = null;
@@ -35,14 +37,16 @@ async function request(method, path, body) {
   }
   if (!response.ok) {
     const err = data && data.error ? data.error : {};
-    throw new ApiError(err.code || "INTERNAL_ERROR", err.message || "Request failed.", response.status);
+    const code = err.code || "INTERNAL_ERROR";
+    // Error text comes from the stable code, so it follows the interface language.
+    throw new ApiError(code, hasKey(`error.${code}`) ? t(`error.${code}`) : err.message || t("error.generic"), response.status);
   }
   return data;
 }
 
 export const api = {
   chat: (conversationId, message) =>
-    request("POST", "/chat", { conversation_id: conversationId, message }),
+    request("POST", "/chat", { conversation_id: conversationId, message, language: getLang() }),
   listConversations: () => request("GET", "/conversations"),
   getConversation: (id) => request("GET", `/conversations/${id}`),
   deleteConversation: (id) => request("DELETE", `/conversations/${id}`),

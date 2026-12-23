@@ -1,4 +1,6 @@
 // DOM helpers. Provider and model text is only ever inserted with textContent.
+import { getLang } from "./i18n.js";
+
 export function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -38,5 +40,5 @@ export function isNumber(value) {
 export function formatDateTime(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(date);
+  return new Intl.DateTimeFormat(getLang(), { dateStyle: "medium", timeStyle: "short" }).format(date);
 }

@@ -245,6 +245,8 @@ One schema change goes in one migration. Never run migrations in the container s
 4. Update the user guide when behavior changes.
 5. Run `./scripts/check.sh`.
 
+To add or change interface text, edit `frontend/js/i18n.js`. Add the key to English, Russian and Spanish. Never write user-visible text in other modules. A test fails when a key is missing in one language or when the placeholders differ. Russian needs the plural forms `one`, `few`, `many` and `other`. The backend returns stable error codes. The frontend translates them with the keys `error.<CODE>`. Add the key when you add an error code.
+
 To add an evaluation case, edit the dataset file in `evaluation/datasets/`. Add a matching recorded decision in `evaluation/fixtures/`. Raise the dataset version.
 
 ## Adding integrations

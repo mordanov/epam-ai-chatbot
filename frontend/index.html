@@ -14,37 +14,44 @@
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
     <header class="app-header">
-      <button id="menu" type="button" class="icon-btn" aria-controls="sidebar" aria-expanded="false" aria-label="Conversations">☰</button>
+      <button id="menu" type="button" class="icon-btn" aria-controls="sidebar" aria-expanded="false" data-i18n-attr="aria-label:menu.label" aria-label="Conversations">☰</button>
       <div class="brand">
-        <h1>Weather &amp; News Assistant</h1>
-        <p>AI-powered weather and news assistant</p>
+        <h1 data-i18n="app.title">Weather &amp; News Assistant</h1>
+        <p data-i18n="app.description">AI-powered weather and news assistant</p>
       </div>
-      <nav class="nav" aria-label="Main">
-        <a href="#/" data-nav="chat">Chat</a>
-        <a href="#/evaluation" data-nav="evaluation">Evaluation</a>
+      <nav class="nav" aria-label="Main" data-i18n-attr="aria-label:nav.main">
+        <a href="#/" data-nav="chat" data-i18n="nav.chat">Chat</a>
+        <a href="#/evaluation" data-nav="evaluation" data-i18n="nav.evaluation">Evaluation</a>
       </nav>
-      <p id="app-status" class="app-status" role="status" data-kind="ok">Checking…</p>
+      <label class="lang"><span class="visually-hidden" data-i18n="lang.label">Language</span>
+        <select id="lang" data-i18n-attr="aria-label:lang.label" aria-label="Language">
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="es">Español</option>
+        </select>
+      </label>
+      <p id="app-status" class="app-status" role="status" data-kind="ok" data-i18n="status.checking">Checking…</p>
     </header>
     <div class="layout">
-      <aside id="sidebar" class="sidebar" aria-label="Conversations">
-        <button id="new-chat" type="button" class="primary">+ New chat</button>
+      <aside id="sidebar" class="sidebar" aria-label="Conversations" data-i18n-attr="aria-label:menu.label">
+        <button id="new-chat" type="button" class="primary" data-i18n="sidebar.new">+ New chat</button>
         <ul id="conversation-list" class="conversation-list"></ul>
       </aside>
       <main id="main" class="main">
-        <section id="view-chat" class="chat" aria-label="Chat">
+        <section id="view-chat" class="chat" aria-label="Chat" data-i18n-attr="aria-label:nav.chat">
           <div id="messages" class="messages" aria-live="polite"></div>
           <form id="composer" class="composer" autocomplete="off">
             <div class="composer-box">
-              <label for="input" class="visually-hidden">Message</label>
-              <textarea id="input" rows="1" maxlength="4000" required placeholder="Ask about the weather or the latest news"></textarea>
-              <button id="send" type="submit" class="primary" aria-label="Send message">Send</button>
+              <label for="input" class="visually-hidden" data-i18n="composer.label">Message</label>
+              <textarea id="input" rows="1" maxlength="4000" required placeholder="Ask about the weather or the latest news" data-i18n-attr="placeholder:composer.placeholder"></textarea>
+              <button id="send" type="submit" class="primary" aria-label="Send message" data-i18n-attr="aria-label:composer.sendAria" data-i18n="composer.send">Send</button>
             </div>
-            <p class="disclaimer">AI-generated responses may contain inaccuracies.</p>
+            <p class="disclaimer" data-i18n="composer.disclaimer">AI-generated responses may contain inaccuracies.</p>
           </form>
         </section>
-        <section id="view-evaluation" class="evaluation" aria-label="Evaluation" hidden>
+        <section id="view-evaluation" class="evaluation" aria-label="Evaluation" data-i18n-attr="aria-label:nav.evaluation" hidden>
           <div id="evaluation-root"></div>
         </section>
       </main>

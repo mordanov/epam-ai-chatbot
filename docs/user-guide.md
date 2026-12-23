@@ -106,7 +106,13 @@ WARNING: Delete removes the conversation and all of its messages. You cannot und
 
 ## Settings
 
-The application has no user settings. The look follows the light or dark mode of your browser.
+### Language
+
+Use the language list in the header to select English, Russian or Spanish. The first visit uses the language of your browser. If your browser language is not one of these three, the interface uses English. The application remembers your choice in this browser.
+
+The language changes all interface text and all new answers from the assistant. Earlier answers keep their original language. Article titles, article summaries and the evaluation questions come from outside sources. The application does not translate them.
+
+The look follows the light or dark mode of your browser.
 
 ## Common errors
 

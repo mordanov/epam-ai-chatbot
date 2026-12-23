@@ -162,3 +162,12 @@ async def test_empty_final_answer_is_an_error() -> None:
     with pytest.raises(AppError) as info:
         await build(ScriptedLLM(LLMResponse("r1", "  ")), FakeExecutor()).run([], "hi")
     assert info.value.code is ErrorCode.INTERNAL_ERROR
+
+
+async def test_interface_language_is_added_to_the_instructions() -> None:
+    llm = ScriptedLLM(LLMResponse("r1", "Привет"))
+    await build(llm, FakeExecutor()).run([], "hi", "ru")
+    assert "Russian" in llm.requests[0]["instructions"]
+    llm = ScriptedLLM(LLMResponse("r1", "hi"))
+    await build(llm, FakeExecutor()).run([], "hi")
+    assert "The user's interface language is" not in llm.requests[0]["instructions"]

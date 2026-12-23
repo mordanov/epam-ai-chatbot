@@ -1,5 +1,6 @@
 // Chat rendering. Text from the model and providers is inserted via DOM nodes, never innerHTML.
 import { el, externalLink, isSafeUrl } from "./dom.js";
+import { t } from "./i18n.js";
 import { agentActivity } from "./activity.js";
 import { snapshotNode } from "./evaluation.js";
 import { renderMarkdown } from "./markdown.js";
@@ -7,12 +8,7 @@ import { articleUrls, newsCards } from "./news.js";
 import { weatherCards } from "./weather.js";
 
 const messagesEl = document.getElementById("messages");
-const EXAMPLES = [
-  "What's the weather in Málaga today?",
-  "Will it rain in London tomorrow?",
-  "Show me today's technology news.",
-  "Give me the latest AI news.",
-];
+const EXAMPLE_KEYS = ["example.1", "example.2", "example.3", "example.4"];
 
 function scrollToEnd() {
   messagesEl.scrollTop = messagesEl.scrollHeight;
@@ -20,8 +16,8 @@ function scrollToEnd() {
 
 function greeting() {
   const hour = new Date().getHours();
-  if (hour < 5 || hour >= 18) return "Good evening!";
-  return hour < 12 ? "Good morning!" : "Good afternoon!";
+  if (hour < 5 || hour >= 18) return t("greeting.evening");
+  return t(hour < 12 ? "greeting.morning" : "greeting.afternoon");
 }
 
 function sourcesFooter(sources, toolCalls) {
@@ -29,7 +25,7 @@ function sourcesFooter(sources, toolCalls) {
   const shown = sources.filter((s) => isSafeUrl(s.url) && (s.kind === "weather" || !cardUrls.has(s.url)));
   if (!shown.length) return null;
   const foot = el("p", "sources");
-  foot.append("Sources: ");
+  foot.append(t("chat.sources"));
   shown.forEach((s, i) => {
     if (i) foot.append(", ");
     foot.append(externalLink(s.name || s.url, s.url));
@@ -50,7 +46,7 @@ export function renderAssistant(message, toolCalls = message.tool_calls ?? []) {
   body.append(renderMarkdown(message.content));
   for (const card of [...weatherCards(toolCalls), ...newsCards(toolCalls)]) body.append(card);
   const failed = toolCalls.some((c) => c.status !== "success");
-  if (failed) body.append(el("p", "warning", "Some live data could not be retrieved."));
+  if (failed) body.append(el("p", "warning", t("chat.toolWarning")));
   const sources = sourcesFooter(message.sources ?? [], toolCalls);
   if (sources) body.append(sources);
   body.append(agentActivity(toolCalls), snapshotNode());
@@ -63,9 +59,9 @@ export function renderError(message, onRetry) {
   const box = el("article", "msg assistant");
   const body = el("div", "bubble error-bubble");
   body.setAttribute("role", "alert");
-  body.append(el("p", "", message || "Something went wrong."));
+  body.append(el("p", "", message || t("error.generic")));
   if (onRetry) {
-    const retry = el("button", "secondary", "Try again");
+    const retry = el("button", "secondary", t("retry"));
     retry.type = "button";
     retry.addEventListener("click", () => {
       box.remove();
@@ -89,9 +85,9 @@ export function renderConversation(detail) {
 
 export function showEmpty(onPrompt) {
   const box = el("div", "empty");
-  box.append(el("h2", "", greeting()), el("p", "muted", "Ask me about weather or the latest news."));
+  box.append(el("h2", "", greeting()), el("p", "muted", t("empty.sub")));
   const list = el("ul", "examples");
-  for (const text of EXAMPLES) {
+  for (const text of EXAMPLE_KEYS.map((k) => t(k))) {
     const item = el("li");
     const button = el("button", "example", text);
     button.type = "button";
@@ -107,7 +103,7 @@ export function showLoading() {
   const node = el("article", "msg assistant");
   const bubble = el("div", "bubble loading");
   bubble.setAttribute("role", "status");
-  bubble.append(el("span", "dots"), el("span", "visually-hidden", "The assistant is working on a reply"));
+  bubble.append(el("span", "dots"), el("span", "visually-hidden", t("loading")));
   node.append(bubble);
   messagesEl.append(node);
   scrollToEnd();

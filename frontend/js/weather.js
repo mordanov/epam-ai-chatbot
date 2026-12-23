@@ -1,27 +1,28 @@
 // Weather cards built only from fields the forecast tool actually returned.
 import { el, isNumber } from "./dom.js";
+import { getLang, t } from "./i18n.js";
 
 // WMO weather interpretation codes (the standard Open-Meteo documents).
 const WMO = [
-  [[0], "Clear sky", "☀️"],
-  [[1], "Mainly clear", "🌤️"],
-  [[2], "Partly cloudy", "⛅"],
-  [[3], "Overcast", "☁️"],
-  [[45, 48], "Fog", "🌫️"],
-  [[51, 53, 55], "Drizzle", "🌦️"],
-  [[56, 57], "Freezing drizzle", "🌧️"],
-  [[61, 63, 65], "Rain", "🌧️"],
-  [[66, 67], "Freezing rain", "🌧️"],
-  [[71, 73, 75, 77], "Snow", "🌨️"],
-  [[80, 81, 82], "Rain showers", "🌦️"],
-  [[85, 86], "Snow showers", "🌨️"],
-  [[95], "Thunderstorm", "⛈️"],
-  [[96, 99], "Thunderstorm with hail", "⛈️"],
+  [[0], "wmo.clear", "☀️"],
+  [[1], "wmo.mostlyClear", "🌤️"],
+  [[2], "wmo.partlyCloudy", "⛅"],
+  [[3], "wmo.overcast", "☁️"],
+  [[45, 48], "wmo.fog", "🌫️"],
+  [[51, 53, 55], "wmo.drizzle", "🌦️"],
+  [[56, 57], "wmo.freezingDrizzle", "🌧️"],
+  [[61, 63, 65], "wmo.rain", "🌧️"],
+  [[66, 67], "wmo.freezingRain", "🌧️"],
+  [[71, 73, 75, 77], "wmo.snow", "🌨️"],
+  [[80, 81, 82], "wmo.showers", "🌦️"],
+  [[85, 86], "wmo.snowShowers", "🌨️"],
+  [[95], "wmo.thunder", "⛈️"],
+  [[96, 99], "wmo.hail", "⛈️"],
 ];
 
 function condition(code) {
   const hit = WMO.find(([codes]) => codes.includes(code));
-  return hit ? { label: hit[1], icon: hit[2] } : null;
+  return hit ? { label: t(hit[1]), icon: hit[2] } : null;
 }
 
 const unit = (units, key) => (units && typeof units[key] === "string" ? units[key] : "");
@@ -32,7 +33,7 @@ const weekday = (day) => {
   const date = new Date(`${day}T00:00:00Z`);
   return Number.isNaN(date.getTime())
     ? day
-    : new Intl.DateTimeFormat(undefined, { weekday: "short", day: "numeric", timeZone: "UTC" }).format(date);
+    : new Intl.DateTimeFormat(getLang(), { weekday: "short", day: "numeric", timeZone: "UTC" }).format(date);
 };
 
 function nearestLocation(forecast, locations) {
@@ -75,10 +76,10 @@ function currentBlock(data) {
   const humidity = num(cur.relative_humidity_2m, unit(units, "relative_humidity_2m"));
   const wind = num(cur.wind_speed_10m, ` ${unit(units, "wind_speed_10m")}`.trimEnd());
   const precip = num(cur.precipitation, ` ${unit(units, "precipitation")}`.trimEnd());
-  if (feels) facts.append(stat("Feels like", feels));
-  if (humidity) facts.append(stat("Humidity", humidity));
-  if (wind) facts.append(stat("Wind", wind));
-  if (precip) facts.append(stat("Precipitation", precip));
+  if (feels) facts.append(stat(t("wx.feels"), feels));
+  if (humidity) facts.append(stat(t("wx.humidity"), humidity));
+  if (wind) facts.append(stat(t("wx.wind"), wind));
+  if (precip) facts.append(stat(t("wx.precip"), precip));
   if (facts.children.length) wrap.append(facts);
   return wrap;
 }
@@ -91,9 +92,9 @@ function hourlyBlock(data) {
   if (!shown.length) return null;
   const units = data.hourly_units;
   const section = el("section", "wx-section");
-  section.append(el("h4", "", "Hourly forecast"));
+  section.append(el("h4", "", t("wx.hourly")));
   const row = el("ul", "hourly");
-  row.setAttribute("aria-label", "Hourly forecast");
+  row.setAttribute("aria-label", t("wx.hourly"));
   row.tabIndex = 0; // keyboard users can scroll the strip
   for (const h of shown) {
     const cond = condition(h.weather_code);
@@ -119,7 +120,7 @@ function dailyBlock(data) {
   if (days.length < 2) return null;
   const units = data.daily_units;
   const section = el("section", "wx-section");
-  section.append(el("h4", "", "Daily forecast"));
+  section.append(el("h4", "", t("wx.daily")));
   const list = el("ul", "daily");
   for (const d of days) {
     const cond = condition(d.weather_code);
@@ -145,21 +146,21 @@ function dailyBlock(data) {
 
 function card(data, location) {
   const box = el("section", "card weather-card");
-  box.setAttribute("aria-label", "Weather");
+  box.setAttribute("aria-label", t("wx.aria"));
   const head = el("header", "card-head");
   const place = location
     ? [location.name, location.country].filter((v) => typeof v === "string" && v).join(", ")
     : isNumber(data.latitude) && isNumber(data.longitude)
       ? `${data.latitude.toFixed(2)}, ${data.longitude.toFixed(2)}`
-      : "Forecast";
+      : t("wx.forecast");
   head.append(el("h3", "", place));
   const updated = clock(data.current?.time);
-  head.append(el("span", "muted", updated ? `Current conditions · ${updated}` : "Forecast"));
+  head.append(el("span", "muted", updated ? t("wx.current", { time: updated }) : t("wx.forecast")));
   box.append(head);
   for (const part of [currentBlock(data), hourlyBlock(data), dailyBlock(data)]) if (part) box.append(part);
   const foot = el("footer", "card-foot");
-  const zone = typeof data.timezone === "string" ? ` · Times in ${data.timezone}` : "";
-  foot.textContent = `Source: Open-Meteo${zone}`;
+  const zone = typeof data.timezone === "string" ? t("wx.zone", { zone: data.timezone }) : "";
+  foot.textContent = `${t("wx.source")}${zone}`;
   box.append(foot);
   return box;
 }

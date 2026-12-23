@@ -1,14 +1,15 @@
 // News cards built from the articles the news tool returned. Nothing is invented.
 import { el, externalLink, formatDateTime, isSafeUrl } from "./dom.js";
+import { hasKey, t } from "./i18n.js";
 
 function heading(result) {
   const topic = typeof result.topic === "string" && result.topic ? result.topic : null;
   if (topic && topic !== "TOP") {
-    const name = topic.charAt(0) + topic.slice(1).toLowerCase().replaceAll("_", " ");
-    return `Latest ${name} news`;
+    const name = hasKey(`topic.${topic}`) ? t(`topic.${topic}`) : topic.toLowerCase().replaceAll("_", " ");
+    return t("news.latestTopic", { topic: name });
   }
-  if (typeof result.query === "string" && result.query) return `Latest news: ${result.query}`;
-  return "Latest news";
+  if (typeof result.query === "string" && result.query) return t("news.latestQuery", { query: result.query });
+  return t("news.latest");
 }
 
 function article(item) {
@@ -24,7 +25,7 @@ function article(item) {
   if (parts.length) card.append(meta);
   if (typeof item.summary === "string" && item.summary) card.append(el("p", "news-summary", item.summary));
   if (url) {
-    const link = externalLink("Read article", url, "news-link");
+    const link = externalLink(t("news.read"), url, "news-link");
     link.append(" ↗");
     card.append(link);
   }
@@ -47,7 +48,7 @@ export function newsCards(toolCalls) {
     const box = el("section", "card news-card");
     box.append(el("h3", "", heading(call.result)));
     if (!items.length) {
-      box.append(el("p", "muted", "No articles were found for this request."));
+      box.append(el("p", "muted", t("news.none")));
     } else {
       const grid = el("div", "news-grid");
       for (const item of items) grid.append(article(item));

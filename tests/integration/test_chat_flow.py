@@ -91,6 +91,24 @@ async def test_follow_up_includes_persisted_context(db: async_sessionmaker[Async
     assert sent == [("user", "first"), ("assistant", "Answer one."), ("user", "second")]
 
 
+async def test_language_is_used_for_new_replies_and_old_messages_stay(
+    db: async_sessionmaker[AsyncSession],
+) -> None:
+    llm = ScriptedLLM(LLMResponse("r1", "Hello."), LLMResponse("r2", "Hola."))
+    async with make_client(db, llm, FakeExecutor()) as client:
+        first = (await client.post("/api/v1/chat", json={"message": "hi", "language": "en"})).json()
+        cid = first["conversation_id"]
+        await client.post(
+            "/api/v1/chat", json={"conversation_id": cid, "message": "hi", "language": "es"}
+        )
+        bad = await client.post("/api/v1/chat", json={"message": "hi", "language": "de"})
+        stored = (await client.get(f"/api/v1/conversations/{cid}")).json()["messages"]
+    assert "Spanish" in llm.requests[1]["instructions"]
+    assert "English" in llm.requests[0]["instructions"]
+    assert stored[1]["content"] == "Hello." and stored[3]["content"] == "Hola."
+    assert bad.status_code == 422
+
+
 async def test_conversation_lifecycle_and_cascade(db: async_sessionmaker[AsyncSession]) -> None:
     llm = ScriptedLLM(
         LLMResponse("r1", "", [call("c1", "news__search_news", {"query": "x"})]),

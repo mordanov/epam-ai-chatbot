@@ -225,9 +225,12 @@ Request:
 ```json
 {
   "conversation_id": null,
-  "message": "What is the weather in Malaga?"
+  "message": "What is the weather in Malaga?",
+  "language": "en"
 }
 ```
+
+`language` is optional: `en`, `ru` or `es`. The reply is written in that language. Any other value returns `422 INVALID_REQUEST`.
 
 Response:
 

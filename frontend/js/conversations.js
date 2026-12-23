@@ -1,4 +1,5 @@
 import { api } from "./api.js";
+import { t } from "./i18n.js";
 
 const listEl = document.getElementById("conversation-list");
 
@@ -17,7 +18,7 @@ export async function refreshList(activeId, onSelect, onDelete) {
     const del = document.createElement("button");
     del.type = "button";
     del.textContent = "✕";
-    del.setAttribute("aria-label", `Delete conversation ${item.title}`);
+    del.setAttribute("aria-label", t("conv.delete", { title: item.title }));
     del.addEventListener("click", () => onDelete(item.id));
     row.append(open, del);
     listEl.append(row);

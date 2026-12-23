@@ -22,6 +22,7 @@
 | D-017 | Agent prompt `2026-12-23.2` | Accepted | The model gives a short summary and no URL lists because the UI shows the cards. Changes answer text, not tool selection. |
 | D-018 | Public deterministic run endpoint | Accepted | `POST /api/v1/evaluations/run` has no auth. Risk limited by a lock, a 60-second cooldown and fixtures only (no cost). Add auth before exposing live runs. |
 | D-019 | Groundedness file | Accepted | Manual scores live in `evaluation/groundedness-reviews.json`. No file means the UI says so. |
+| D-020 | Interface language | Accepted | English, Russian, Spanish in `frontend/js/i18n.js`. Default from `navigator.languages`, then English. The choice is stored in `localStorage`. `POST /api/v1/chat` accepts `language`. The prompt (`2026-12-23.3`) then asks for a reply in that language. Stored messages are never translated. Error texts come from the error code, not from the server text. Articles and dataset questions stay in their source language. |
 
 ## Open decisions
 

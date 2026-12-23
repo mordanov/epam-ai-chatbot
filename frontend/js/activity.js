@@ -1,18 +1,19 @@
 // "Agent activity": the real tool calls of one answer. Collapsed by default.
 import { el } from "./dom.js";
+import { t, tn } from "./i18n.js";
 
 const OUTCOME = {
-  success: { icon: "✓", text: "Success", bad: false },
-  timeout: { icon: "⚠", text: "Timed out", bad: true },
-  error: { icon: "✗", text: "Failed", bad: true },
+  success: { icon: "✓", text: "activity.success", bad: false },
+  timeout: { icon: "⚠", text: "activity.timeout", bad: true },
+  error: { icon: "✗", text: "activity.error", bad: true },
 };
 
 export function agentActivity(toolCalls) {
   const box = el("details", "activity");
   const count = toolCalls.length;
-  box.append(el("summary", "", `Agent activity · ${count} tool call${count === 1 ? "" : "s"}`));
+  box.append(el("summary", "", tn("activity.summary", count)));
   if (!count) {
-    box.append(el("p", "muted", "This answer did not need any live data tools."));
+    box.append(el("p", "muted", t("activity.none")));
     return box;
   }
   const list = el("ul", "activity-list");
@@ -23,11 +24,11 @@ export function agentActivity(toolCalls) {
     const state = el("span", "tool-state");
     const icon = el("span", "", outcome.icon);
     icon.setAttribute("aria-hidden", "true");
-    state.append(icon, ` ${outcome.text}`);
+    state.append(icon, ` ${t(outcome.text)}`);
     row.append(state);
     if (typeof call.duration_ms === "number") row.append(el("span", "muted", `${call.duration_ms} ms`));
     if (outcome.bad) {
-      const why = call.status === "timeout" ? "The data provider took too long to answer." : "The data provider did not return a result.";
+      const why = t(call.status === "timeout" ? "activity.whyTimeout" : "activity.whyError");
       row.append(el("span", "tool-why", why));
     }
     list.append(row);

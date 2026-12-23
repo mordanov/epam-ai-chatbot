@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/v1", tags=["chat"])
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat(body: ChatRequest, service: ChatService = Depends(get_chat_service)) -> ChatResponse:
-    return await service.send(body.conversation_id, body.message)
+    return await service.send(body.conversation_id, body.message, body.language)
 
 
 @router.get("/conversations", response_model=list[ConversationOut])

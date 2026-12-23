@@ -56,17 +56,21 @@ class Orchestrator:
         self._max_iterations = max_iterations
         self._timeout = timeout_seconds
 
-    async def run(self, history: list[ChatTurn], user_message: str) -> AgentResult:
+    async def run(
+        self, history: list[ChatTurn], user_message: str, language: str | None = None
+    ) -> AgentResult:
         try:
             async with asyncio.timeout(self._timeout):
-                return await self._loop(history, user_message)
+                return await self._loop(history, user_message, language)
         except TimeoutError as exc:
             raise AppError(ErrorCode.REQUEST_TIMEOUT) from exc
 
-    async def _loop(self, history: list[ChatTurn], user_message: str) -> AgentResult:
+    async def _loop(
+        self, history: list[ChatTurn], user_message: str, language: str | None
+    ) -> AgentResult:
         tools = {t.name: t for t in self._registry.tools()}
         openai_tools = [to_openai_tool(t) for t in tools.values()]
-        instructions = build_instructions(self._registry.unavailable_servers())
+        instructions = build_instructions(self._registry.unavailable_servers(), language=language)
         next_input: list[dict[str, Any]] = [
             {"role": turn.role, "content": turn.content} for turn in history
         ]

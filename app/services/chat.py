@@ -27,7 +27,9 @@ class ChatService:
         self._orchestrator = orchestrator
         self._context_messages = context_messages
 
-    async def send(self, conversation_id: uuid.UUID | None, text: str) -> ChatResponse:
+    async def send(
+        self, conversation_id: uuid.UUID | None, text: str, language: str | None = None
+    ) -> ChatResponse:
         # Short transactions: no database session is held while the agent waits on the network.
         async with self._sessionmaker() as session, session.begin():
             repo = ChatRepository(session)
@@ -45,7 +47,7 @@ class ChatService:
             history = [ChatTurn(m.role, m.content) for m in previous]
             await repo.add_message(conv_id, "user", text)
 
-        result = await self._orchestrator.run(history, text)
+        result = await self._orchestrator.run(history, text, language)
 
         meta: dict[str, Any] = {"sources": result.sources, "iterations": result.iterations}
         async with self._sessionmaker() as session, session.begin():
